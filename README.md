@@ -57,7 +57,14 @@ rustup component add rust-analyzer rustfmt clippy
 
 ### Theme
 
-Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, Neovim, tmux, yazi, Zed and zellij. To use another palette, change that file and render again. After applying, run `bat cache --build` once so bat finds its themes.
+Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, Neovim, tmux, yazi, Zed and zellij. That file is a link to one of the palettes in `themes/palettes/`.
+
+```sh
+just palette              # pick a palette, with a preview, and switch every tool to it
+just palette catppuccin   # or name it
+```
+
+This renders the themes, applies them, rebuilds bat's cache and reloads kitty, tmux and herdr. Reload Ghostty's config and restart Neovim yourself. To add a palette, copy a file in `themes/palettes/` and change its names and colors. On a new machine, run `bat cache --build` once so bat finds its themes.
 
 ## Prerequisites
 

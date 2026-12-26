@@ -123,7 +123,7 @@ _Avoid_: timer, session
 ## Theming
 
 **Palette**:
-The data file `themes/palette.toml`, holding every color role for each appearance. The single source of truth for colors and the only file that names the palette; PALETTE.md is rendered from it.
+A data file in `themes/palettes/` holding every color role for each appearance; `themes/palette.toml` links to the one in use. The single source of truth for colors and the only file that names the palette; PALETTE.md is rendered from it.
 _Avoid_: color scheme, theme (a theme is what one tool loads)
 
 **Appearance**:

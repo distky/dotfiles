@@ -33,12 +33,18 @@ test-nvim *names:
 [group('test')]
 test-themes:
     @sh tests/themes/test_render.sh
+    @python3 tests/themes/test_switch.py
 
 # Run the repo tools' own tests
 [group('test')]
 test-tools:
     @python3 tests/tools/test_java_update.py
     @if [ -f public/test_publish.py ]; then python3 public/test_publish.py; fi
+
+# Switch every tool to another palette: pick one, or name it: just palette catppuccin
+[group('themes')]
+palette *name:
+    @python3 themes/switch.py {{ name }}
 
 # Render the themes after changing the palette or a template
 [group('themes')]
