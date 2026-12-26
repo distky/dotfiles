@@ -1,0 +1,15 @@
+themes {
+  palette-dark {
+    bg "#45475A" // Surface2
+    fg "#45475A" // Text
+    red "#F38BA8"
+    green "#6C7086"
+    blue "#CBA6F7"
+    yellow "#F9E2AF"
+    magenta "#F5C2E7" // Pink
+    orange "#FAB387" // Peach
+    cyan "#94E2D5" // Sky
+    black "#1E1E2E" // Mantle
+    white "#CBA6F7" // Text
+  }
+}

@@ -1,0 +1,14 @@
+# markdown-oxide settings, read for every vault (~/.config/moxide/settings.toml).
+# The daily-note keys must match lua/distky/notes.lua, which opens and appends
+# to the same files the server's Today/Tomorrow/Yesterday commands create.
+
+# chrono strftime format of a daily note's file name (and of its [[link]])
+dailynote = "%Y-%m-%d"
+# folder, relative to the vault, for daily notes
+daily_notes_folder = "daily"
+# new notes made from an unresolved [[link]] land in the vault root
+new_file_folder_path = ""
+
+# [[Note]] links, not [[Note.md]]
+include_md_extension_wikilink = false
+include_md_extension_md_link = false

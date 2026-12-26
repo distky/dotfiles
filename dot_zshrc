@@ -1,0 +1,132 @@
+#
+# .zshrc is sourced in interactive shells.
+# It should contain commands to set up aliases,
+# functions, options, key bindings, etc.
+#
+FPATH="$HOME/.docker/completions:$FPATH"
+autoload -Uz compinit
+compinit
+if [ "$(command -v jj)" ]; then
+    source <(jj util completion zsh)
+fi
+
+# just completes recipe names but not their arguments; add those of this repo's justfile.
+if (( $+functions[_just] )); then
+    _just_dotfiles() {
+        local repo=~/.local/share/chezmoi
+        if [[ $PWD/ == $repo/* ]] && (( CURRENT > 2 )); then
+            local -a used=(${words[3,CURRENT-1]})
+            case $words[2] in
+                java-update)
+                    [[ $words[CURRENT-1] == --jdk ]] && { _message 'JDK version'; return }
+                    compadd -F used -- jdk jdtls lombok java-debug spring --jdk
+                    return ;;
+                test-nvim)
+                    compadd -F used -- $repo/tests/nvim/*.lua(N:t:r)
+                    return ;;
+            esac
+        fi
+        _just "$@"
+        local ret=$?
+        compdef _just_dotfiles just # just's own script takes this over each time it runs
+        return ret
+    }
+    compdef _just_dotfiles just
+fi
+
+if [ $(ps ax | grep "[s]sh-agent" | wc -l) -eq 0 ] ; then
+    eval $(ssh-agent -s) > /dev/null
+    if [ "$(ssh-add -l)" = "The agent has no identities." ] ; then
+        # Auto-add ssh keys to your ssh agent
+        # Example:
+        # ssh-add ~/.ssh/id_rsa > /dev/null 2>&1
+    fi
+fi
+
+#allow tab completion in the middle of a word
+setopt INC_APPEND_HISTORY # To save every command before it is executed
+setopt SHARE_HISTORY      # Share history between all sessions.
+setopt APPEND_HISTORY     # Append history to the history file.
+setopt COMPLETE_IN_WORD   # Complete from both ends of a word.
+setopt ALWAYS_TO_END      # Move cursor to the end of a completed word.
+setopt PATH_DIRS          # Perform path search even on command names with slashes.
+setopt AUTO_MENU          # Show completion menu on a successive tab press.
+setopt AUTO_LIST          # Automatically list choices on ambiguous completion.
+setopt AUTO_PARAM_SLASH   # If completed parameter is a directory, add a trailing slash.
+setopt EXTENDED_GLOB      # Needed for file modification glob modifiers with compinit.
+unsetopt MENU_COMPLETE    # Do not autoselect the first completion entry.
+unsetopt FLOW_CONTROL     # Disable start/stop characters in shell editor.
+setopt interactivecomments  # Allow inline comments
+setopt AUTO_CD              # Auto changes to a directory without typing cd.
+
+## keep background processes at full speed
+#setopt NOBGNICE
+## restart running processes on exit
+#setopt HUP
+
+## history
+#setopt APPEND_HISTORY
+## for sharing history between zsh processes
+#setopt INC_APPEND_HISTORY
+#setopt SHARE_HISTORY
+
+## never ever beep ever
+#setopt NO_BEEP
+
+## automatically decide when to page a list of completions
+#LISTMAX=0
+
+## disable mail checking
+#MAILCHECK=0
+
+SHELL="$(which zsh)"
+# autoload -U colors
+#colors
+source ~/.config/zsh-autosuggestions/zsh-autosuggestions.zsh
+source ~/.config/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+# Ghostty shell integration for Zsh. This should be at the top of your zshrc!
+if [ -n "${GHOSTTY_RESOURCES_DIR}" ]; then
+    builtin source "${GHOSTTY_RESOURCES_DIR}/shell-integration/zsh/ghostty-integration"
+fi
+
+if [ "$(command -v zoxide)" ]; then
+    alias cd='z'
+fi
+
+# if [[ "$(uname)" == "Darwin" ]]; then  
+### bling.sh source start  
+test -f ~/bling.sh && source ~/bling.sh
+### bling.sh source end
+# fi
+
+if [ "$(command -v fzf)" ]; then
+  source <(fzf --zsh)
+fi
+
+### bling.sh source start
+# test -f /usr/share/ublue-os/bling/bling.sh && source /usr/share/ublue-os/bling/bling.sh
+### bling.sh source end
+
+NVM_DIR="$HOME/.nvm"
+# Load nvm for macOS
+[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
+[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+# Load nvm for Linux
+[ -s "/home/linuxbrew/.linuxbrew/opt/nvm/nvm.sh" ] && \. "/home/linuxbrew/.linuxbrew/opt/nvm/nvm.sh"  # This loads nvm
+[ -s "/home/linuxbrew/.linuxbrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/home/linuxbrew/.linuxbrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+
+
+# bun completions
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
+
+# Show free disk space and the largest developer caches (read-only)
+devcache() {
+  df -h ~ | awk 'NR==2 {print "Free: " $4}'
+  {
+    du -sh ~/Library/pnpm ~/.bun/install/cache ~/.npm ~/.gradle \
+      ~/.cargo/registry ~/go/pkg/mod ~/Library/Caches \
+      ~/Library/Developer/Xcode/DerivedData ~/Library/Developer/CoreSimulator
+    find ~/Projects -type d \( -name node_modules -o -name target \) -prune -exec du -sh {} +
+  } 2>/dev/null | sort -hr | head -20
+}

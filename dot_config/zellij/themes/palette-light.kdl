@@ -1,0 +1,15 @@
+themes {
+  palette-light {
+    bg "#BCC0CC" // Surface2
+    fg "#BCC0CC" // Text
+    red "#D20F39"
+    green "#7C7F93"
+    blue "#8839EF"
+    yellow "#DF8E1D"
+    magenta "#EA76CB" // Pink
+    orange "#FE640B" // Peach
+    cyan "#179299" // Sky
+    black "#EFF1F5" // Mantle
+    white "#8839EF" // Text
+  }
+}

@@ -1,0 +1,20 @@
+# Get editor completions based on the config schema
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Colors are ANSI names, so they come from the terminal palette and follow its
+# light/dark switch. In themes/palette.toml "blue" (slot 4) is purple and
+# "purple" (slot 5) is pink.
+
+# add_newline = false
+# Starship modules
+[character]
+success_symbol = "[❯](green)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](bright-black)" # For use with zsh-vi-mode
+
+[git_branch]
+style = "bold cyan"
+
+[directory]
+truncation_length = 4
+style = "bold blue"

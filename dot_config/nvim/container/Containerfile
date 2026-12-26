@@ -1,0 +1,116 @@
+# The Java container image (see lua/distky/container/). Neovim runs on the host
+# and everything that needs a JDK runs in here.
+#
+# The base has no package manager. Tools are installed in the builder stage and
+# only their files are copied, so dnf and curl never reach the final image.
+# To update: change the digests (skopeo inspect, or the registry's catalog page)
+# or the jdtls, Lombok, java-debug and Spring Tools versions and checksums. Neovim rebuilds when this file changes.
+
+# hi/openjdk:25-builder
+FROM registry.access.redhat.com/hi/openjdk@sha256:87a31190ebfcaddeb6ed0bb7a8a5de05a34e301ba40385563b1e1fc5f006799b AS tools
+USER root
+RUN dnf --installroot=/out --use-host-config install -y \
+      --setopt=install_weak_deps=False git-core tar gzip unzip \
+ && dnf --installroot=/out clean all
+RUN dnf install -y --setopt=install_weak_deps=False tar gzip unzip
+ADD --checksum=sha256:3621cbc4649c676873676bfde8bcf07bf3ed08da19e04bd98ab8aff5debdf6fd \
+    https://download.eclipse.org/jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz \
+    /tmp/jdtls.tar.gz
+RUN mkdir -p /jdtls && tar -xzf /tmp/jdtls.tar.gz -C /jdtls --no-same-owner \
+ && rm -rf /jdtls/config_mac* /jdtls/config_win /jdtls/config_ss_mac* /jdtls/config_ss_win
+ADD --checksum=sha256:85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b \
+    https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar \
+    /jdtls/lombok.jar
+# The debugger, a jdtls plugin.
+ADD --checksum=sha256:4f4778d452a6a0665536f43ce4e32403a24be6593336b80dc85a322912859e24 \
+    https://repo1.maven.org/maven2/com/microsoft/java/com.microsoft.java.debug.plugin/0.53.1/com.microsoft.java.debug.plugin-0.53.1.jar \
+    /jdtls/java-debug.jar
+RUN chmod 644 /jdtls/lombok.jar /jdtls/java-debug.jar
+# The Spring Boot language server and the jdtls plugins it needs (the
+# javaExtensions in its package.json), from the VS Code extension.
+ADD --checksum=sha256:afb237375fe2ed73734c49af2378c3b47c718f7694b6e381c5e523c70f38fa5d \
+    https://open-vsx.org/api/VMware/vscode-spring-boot/2.5.0/file/VMware.vscode-spring-boot-2.5.0.vsix \
+    /tmp/spring.vsix
+RUN unzip -q /tmp/spring.vsix 'extension/language-server/*' 'extension/jars/*' -d /tmp/spring \
+ && mkdir -p /spring/jdtls \
+ && mv /tmp/spring/extension/language-server/lib /spring/lib \
+ && mv /tmp/spring/extension/language-server/spring-boot-language-server-*-exec.jar /spring/server.jar \
+ && cd /tmp/spring/extension/jars \
+ && mv io.projectreactor.reactor-core.jar org.reactivestreams.reactive-streams.jar \
+       jdt-ls-commons.jar jdt-ls-extension.jar sts-gradle-tooling.jar /spring/jdtls/ \
+ && chmod -R u=rwX,go=rX /spring
+# Projects are mounted from the host, so git sees another owner. Only the folders
+# a workspace mounts are visible in here.
+RUN printf '[safe]\n\tdirectory = *\n' > /tmp/gitconfig
+
+# hi/openjdk:25
+FROM registry.access.redhat.com/hi/openjdk@sha256:4b533ee3a6e58a90d35ed46e7e4339b894e4c8741d8b1754e2fdfecc3c25a778
+COPY --from=tools /out/usr/ /usr/
+COPY --from=tools /jdtls/ /opt/jdtls/
+COPY --from=tools /spring/ /opt/spring/
+COPY --from=tools /tmp/gitconfig /etc/gitconfig
+# Start jdtls the way the language pack runs it. The G1 and HeapFreeRatio options
+# give unused heap back once a minute; without them it keeps what an import took.
+COPY --chmod=755 <<'SCRIPT' /opt/jdtls/start
+#!/bin/bash
+# Two jdtls can't share a data directory, so a second Neovim gets the next one.
+n=1
+while grep -qzxF -- "$HOME/.cache/jdtls/$n/data" /proc/[0-9]*/cmdline 2>/dev/null; do
+  n=$((n + 1))
+done
+state=$HOME/.cache/jdtls/$n
+mkdir -p "$state"
+config=/opt/jdtls/config_linux
+[ "$(uname -m)" = aarch64 ] && config=/opt/jdtls/config_linux_arm
+
+# jdtls outlives a Neovim that goes away without a goodbye. $$ stays this
+# script's pid, which exec hands to java: end it once stdin closes.
+exec 3<&0
+exec java \
+  -javaagent:/opt/jdtls/lombok.jar \
+  -Declipse.application=org.eclipse.jdt.ls.core.id1 \
+  -Declipse.product=org.eclipse.jdt.ls.core.product \
+  -Dosgi.bundles.defaultStartLevel=4 \
+  -Dosgi.checkConfiguration=true \
+  -Dosgi.configuration.cascaded=true \
+  -Dosgi.sharedConfiguration.area="$config" \
+  -Dosgi.sharedConfiguration.area.readOnly=true \
+  -Djava.import.generatesMetadataFilesAtProjectRoot=false \
+  -Xmx2g \
+  -XX:G1PeriodicGCInterval=60000 \
+  -XX:MinHeapFreeRatio=10 \
+  -XX:MaxHeapFreeRatio=30 \
+  --add-modules=ALL-SYSTEM \
+  --add-opens java.base/java.util=ALL-UNNAMED \
+  --add-opens java.base/java.lang=ALL-UNNAMED \
+  -jar /opt/jdtls/plugins/org.eclipse.equinox.launcher_*.jar \
+  -configuration "$state/config" \
+  -data "$state/data" \
+  < <(cat <&3; sleep 5; kill $$ 2>/dev/null)
+SCRIPT
+# Start the Spring Boot language server; ends with its stdin, like jdtls above.
+# Lazy completions are off: they add the "=" or ":" after a property in a command
+# that the resolved item drops, but nvim-cmp runs it anyway and doubles them.
+COPY --chmod=755 <<'SCRIPT' /opt/spring/start
+#!/bin/bash
+mkdir -p "$HOME/.cache/spring-boot-ls"
+exec 3<&0
+exec java \
+  -Xmx1g \
+  -XX:G1PeriodicGCInterval=60000 \
+  -XX:MinHeapFreeRatio=10 \
+  -XX:MaxHeapFreeRatio=30 \
+  -Dsts.lsp.client=vscode \
+  -Dlsp.lazy.completions.disable=true \
+  -Dspring.config.location=classpath:/application.properties \
+  -Dspring.main.web-application-type=NONE \
+  -Dspring.profiles.active=file-logging \
+  -Dlogging.file.name="$HOME/.cache/spring-boot-ls/server.log" \
+  -Dlogging.level.root=error \
+  -Djdk.util.zip.disableZip64ExtraFieldValidation=true \
+  -jar /opt/spring/server.jar \
+  < <(cat <&3; sleep 5; kill $$ 2>/dev/null)
+SCRIPT
+USER 65532
+ENTRYPOINT []
+CMD ["sleep", "infinity"]

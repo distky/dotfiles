@@ -1,0 +1,31 @@
+command = zsh
+theme = light:palette-light,dark:palette-dark
+font-size = 14
+background-opacity = 0.75
+background-blur = 32
+window-padding-x = 10
+
+gtk-tabs-location = "bottom"
+gtk-titlebar = false
+
+macos-icon = "custom-style"
+# BEGIN_RENDERED_THEME (themes/render.py, do not edit)
+macos-icon-ghost-color = #F5C2E7
+macos-icon-screen-color = #1E1E2E
+# END_RENDERED_THEME
+macos-titlebar-style = "tabs"
+window-colorspace= "display-p3"
+
+custom-shader = ./shaders/cursor_blaze.glsl
+
+# Split navigation with h/j/k/l, next to the default arrows (same keys as kitty)
+# macOS
+keybind = super+alt+h=goto_split:left
+keybind = super+alt+j=goto_split:down
+keybind = super+alt+k=goto_split:up
+keybind = super+alt+l=goto_split:right
+# Linux
+keybind = ctrl+alt+h=goto_split:left
+keybind = ctrl+alt+j=goto_split:down
+keybind = ctrl+alt+k=goto_split:up
+keybind = ctrl+alt+l=goto_split:right

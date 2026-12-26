@@ -1,0 +1,22 @@
+[theme.custom.{{appearance}}]
+panel_bg = "reset"
+accent = "{{purple}}"
+text = "{{fg}}"
+overlay0 = "{{comment}}"
+mauve = "{{purple}}"
+green = "{{green}}"
+yellow = "{{yellow}}"
+red = "{{red}}"
+blue = "{{purple}}"
+teal = "{{cyan}}"
+peach = "{{orange}}"
+# The rest of herdr's colors, so nothing comes from the base theme. Shades
+# follow the catppuccin roles in tmux.conf.
+sidebar_bg = "{{mix(bg, black, pick(0.33, 0.04))}}"
+active_row_bg = "{{mix(bg, comment, 0.2)}}"
+selection_bg = "{{selection}}"
+surface0 = "{{mix(bg, comment, 0.13)}}"
+surface1 = "{{selection}}"
+surface_dim = "{{mix(bg, comment, 0.07)}}"
+overlay1 = "{{mix(fg, comment, 0.8)}}"
+subtext0 = "{{mix(fg, comment, 0.37)}}"

@@ -1,0 +1,288 @@
+    {
+      "name": "{{label}}",
+      "appearance": "{{appearance}}",
+      "style": {
+        "background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "surface.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "elevated_surface.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "border": "{{mix(bg, comment, 0.35)|lower}}",
+        "border.variant": "{{mix(bg, comment, 0.2)|lower}}",
+        "border.focused": "{{purple|lower}}",
+        "border.selected": "{{purple|lower}}",
+        "border.transparent": "transparent",
+        "border.disabled": "{{mix(bg, comment, 0.2)|lower}}",
+        "element.background": "{{mix(bg, comment, 0.2)|lower}}",
+        "element.hover": "{{selection|lower}}99",
+        "element.active": "{{selection|lower}}",
+        "element.selected": "{{selection|lower}}",
+        "element.disabled": "{{mix(bg, comment, 0.2)|lower}}",
+        "ghost_element.background": "transparent",
+        "ghost_element.hover": "{{selection|lower}}66",
+        "ghost_element.active": "{{selection|lower}}99",
+        "ghost_element.selected": "{{selection|lower}}99",
+        "ghost_element.disabled": "transparent",
+        "drop_target.background": "{{purple|lower}}33",
+        "text": "{{fg|lower}}",
+        "text.muted": "{{mix(fg, comment, 0.5)|lower}}",
+        "text.placeholder": "{{comment|lower}}",
+        "text.disabled": "{{comment|lower}}",
+        "text.accent": "{{purple|lower}}",
+        "icon": "{{fg|lower}}",
+        "icon.muted": "{{comment|lower}}",
+        "icon.disabled": "{{comment|lower}}",
+        "icon.accent": "{{purple|lower}}",
+        "title_bar.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "status_bar.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "toolbar.background": "{{bg|lower}}",
+        "tab_bar.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "tab.inactive_background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "tab.active_background": "{{bg|lower}}",
+        "panel.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "panel.focused_border": "{{purple|lower}}",
+        "pane.focused_border": "{{purple|lower}}",
+        "search.match_background": "{{yellow|lower}}44",
+        "scrollbar.thumb.background": "{{comment|lower}}55",
+        "scrollbar.thumb.hover_background": "{{comment|lower}}99",
+        "scrollbar.thumb.border": "transparent",
+        "scrollbar.track.background": "transparent",
+        "scrollbar.track.border": "transparent",
+        "editor.background": "{{bg|lower}}",
+        "editor.foreground": "{{fg|lower}}",
+        "editor.gutter.background": "{{bg|lower}}",
+        "editor.subheader.background": "{{mix(bg, black, pick(0.2, 0.04))|lower}}",
+        "editor.active_line.background": "{{mix(bg, comment, 0.2)|lower}}80",
+        "editor.highlighted_line.background": "{{mix(bg, comment, 0.2)|lower}}",
+        "editor.line_number": "{{comment|lower}}",
+        "editor.active_line_number": "{{purple|lower}}",
+        "editor.invisible": "{{comment|lower}}66",
+        "editor.wrap_guide": "{{comment|lower}}33",
+        "editor.active_wrap_guide": "{{comment|lower}}66",
+        "editor.document_highlight.read_background": "{{selection|lower}}80",
+        "editor.document_highlight.write_background": "{{selection|lower}}B3",
+        "link_text.hover": "{{cyan|lower}}",
+        "created": "{{green|lower}}",
+        "created.background": "{{mix(bg, green, 0.12)|lower}}",
+        "created.border": "{{mix(bg, green, 0.4)|lower}}",
+        "modified": "{{yellow|lower}}",
+        "modified.background": "{{mix(bg, yellow, 0.12)|lower}}",
+        "modified.border": "{{mix(bg, yellow, 0.4)|lower}}",
+        "deleted": "{{red|lower}}",
+        "deleted.background": "{{mix(bg, red, 0.12)|lower}}",
+        "deleted.border": "{{mix(bg, red, 0.4)|lower}}",
+        "renamed": "{{cyan|lower}}",
+        "renamed.background": "{{mix(bg, cyan, 0.12)|lower}}",
+        "renamed.border": "{{mix(bg, cyan, 0.4)|lower}}",
+        "conflict": "{{orange|lower}}",
+        "conflict.background": "{{mix(bg, orange, 0.12)|lower}}",
+        "conflict.border": "{{mix(bg, orange, 0.4)|lower}}",
+        "ignored": "{{comment|lower}}",
+        "ignored.background": "{{mix(bg, comment, 0.12)|lower}}",
+        "ignored.border": "{{mix(bg, comment, 0.4)|lower}}",
+        "hidden": "{{comment|lower}}",
+        "hidden.background": "{{mix(bg, comment, 0.12)|lower}}",
+        "hidden.border": "{{mix(bg, comment, 0.4)|lower}}",
+        "error": "{{red|lower}}",
+        "error.background": "{{mix(bg, red, 0.12)|lower}}",
+        "error.border": "{{mix(bg, red, 0.4)|lower}}",
+        "warning": "{{yellow|lower}}",
+        "warning.background": "{{mix(bg, yellow, 0.12)|lower}}",
+        "warning.border": "{{mix(bg, yellow, 0.4)|lower}}",
+        "info": "{{cyan|lower}}",
+        "info.background": "{{mix(bg, cyan, 0.12)|lower}}",
+        "info.border": "{{mix(bg, cyan, 0.4)|lower}}",
+        "hint": "{{comment|lower}}",
+        "hint.background": "{{mix(bg, comment, 0.12)|lower}}",
+        "hint.border": "{{mix(bg, comment, 0.4)|lower}}",
+        "success": "{{green|lower}}",
+        "success.background": "{{mix(bg, green, 0.12)|lower}}",
+        "success.border": "{{mix(bg, green, 0.4)|lower}}",
+        "predictive": "{{comment|lower}}",
+        "predictive.background": "{{mix(bg, comment, 0.12)|lower}}",
+        "predictive.border": "{{mix(bg, comment, 0.4)|lower}}",
+        "unreachable": "{{comment|lower}}",
+        "unreachable.background": "{{mix(bg, comment, 0.12)|lower}}",
+        "unreachable.border": "{{mix(bg, comment, 0.4)|lower}}",
+        "terminal.background": "{{bg|lower}}",
+        "terminal.foreground": "{{fg|lower}}",
+        "terminal.ansi.black": "{{ansi_black|lower}}",
+        "terminal.ansi.bright_black": "{{ansi_bright_black|lower}}",
+        "terminal.ansi.dim_black": "{{mix(ansi_black, bg, 0.3)|lower}}",
+        "terminal.ansi.red": "{{red|lower}}",
+        "terminal.ansi.bright_red": "{{red|lower}}",
+        "terminal.ansi.dim_red": "{{mix(red, bg, 0.3)|lower}}",
+        "terminal.ansi.green": "{{green|lower}}",
+        "terminal.ansi.bright_green": "{{green|lower}}",
+        "terminal.ansi.dim_green": "{{mix(green, bg, 0.3)|lower}}",
+        "terminal.ansi.yellow": "{{yellow|lower}}",
+        "terminal.ansi.bright_yellow": "{{yellow|lower}}",
+        "terminal.ansi.dim_yellow": "{{mix(yellow, bg, 0.3)|lower}}",
+        "terminal.ansi.blue": "{{purple|lower}}",
+        "terminal.ansi.bright_blue": "{{purple|lower}}",
+        "terminal.ansi.dim_blue": "{{mix(purple, bg, 0.3)|lower}}",
+        "terminal.ansi.magenta": "{{pink|lower}}",
+        "terminal.ansi.bright_magenta": "{{pink|lower}}",
+        "terminal.ansi.dim_magenta": "{{mix(pink, bg, 0.3)|lower}}",
+        "terminal.ansi.cyan": "{{cyan|lower}}",
+        "terminal.ansi.bright_cyan": "{{cyan|lower}}",
+        "terminal.ansi.dim_cyan": "{{mix(cyan, bg, 0.3)|lower}}",
+        "terminal.ansi.white": "{{ansi_white|lower}}",
+        "terminal.ansi.bright_white": "{{ansi_bright_white|lower}}",
+        "terminal.ansi.dim_white": "{{mix(ansi_white, bg, 0.3)|lower}}",
+        "players": [
+          {
+            "cursor": "{{purple|lower}}",
+            "background": "{{purple|lower}}",
+            "selection": "{{purple|lower}}33"
+          },
+          {
+            "cursor": "{{cyan|lower}}",
+            "background": "{{cyan|lower}}",
+            "selection": "{{cyan|lower}}33"
+          },
+          {
+            "cursor": "{{pink|lower}}",
+            "background": "{{pink|lower}}",
+            "selection": "{{pink|lower}}33"
+          },
+          {
+            "cursor": "{{orange|lower}}",
+            "background": "{{orange|lower}}",
+            "selection": "{{orange|lower}}33"
+          },
+          {
+            "cursor": "{{green|lower}}",
+            "background": "{{green|lower}}",
+            "selection": "{{green|lower}}33"
+          },
+          {
+            "cursor": "{{yellow|lower}}",
+            "background": "{{yellow|lower}}",
+            "selection": "{{yellow|lower}}33"
+          },
+          {
+            "cursor": "{{red|lower}}",
+            "background": "{{red|lower}}",
+            "selection": "{{red|lower}}33"
+          }
+        ],
+        "syntax": {
+          "attribute": {
+            "color": "{{yellow|lower}}"
+          },
+          "boolean": {
+            "color": "{{orange|lower}}"
+          },
+          "comment": {
+            "color": "{{comment|lower}}",
+            "font_style": "italic"
+          },
+          "comment.doc": {
+            "color": "{{comment|lower}}",
+            "font_style": "italic"
+          },
+          "constant": {
+            "color": "{{orange|lower}}"
+          },
+          "constructor": {
+            "color": "{{cyan|lower}}"
+          },
+          "embedded": {
+            "color": "{{fg|lower}}"
+          },
+          "emphasis": {
+            "color": "{{red|lower}}",
+            "font_style": "italic"
+          },
+          "emphasis.strong": {
+            "color": "{{red|lower}}",
+            "font_weight": 700
+          },
+          "enum": {
+            "color": "{{yellow|lower}}"
+          },
+          "function": {
+            "color": "{{cyan|lower}}"
+          },
+          "keyword": {
+            "color": "{{purple|lower}}"
+          },
+          "label": {
+            "color": "{{cyan|lower}}"
+          },
+          "link_text": {
+            "color": "{{purple|lower}}"
+          },
+          "link_uri": {
+            "color": "{{cyan|lower}}",
+            "font_style": "italic"
+          },
+          "namespace": {
+            "color": "{{yellow|lower}}"
+          },
+          "number": {
+            "color": "{{orange|lower}}"
+          },
+          "operator": {
+            "color": "{{cyan|lower}}"
+          },
+          "predictive": {
+            "color": "{{comment|lower}}",
+            "font_style": "italic"
+          },
+          "preproc": {
+            "color": "{{pink|lower}}"
+          },
+          "property": {
+            "color": "{{fg|lower}}"
+          },
+          "punctuation": {
+            "color": "{{mix(fg, comment, 0.5)|lower}}"
+          },
+          "punctuation.list_marker": {
+            "color": "{{cyan|lower}}"
+          },
+          "punctuation.special": {
+            "color": "{{pink|lower}}"
+          },
+          "string": {
+            "color": "{{green|lower}}"
+          },
+          "string.escape": {
+            "color": "{{pink|lower}}"
+          },
+          "string.regex": {
+            "color": "{{pink|lower}}"
+          },
+          "string.special": {
+            "color": "{{pink|lower}}"
+          },
+          "tag": {
+            "color": "{{purple|lower}}"
+          },
+          "text.literal": {
+            "color": "{{green|lower}}"
+          },
+          "title": {
+            "color": "{{red|lower}}",
+            "font_weight": 700
+          },
+          "type": {
+            "color": "{{yellow|lower}}"
+          },
+          "variable": {
+            "color": "{{fg|lower}}"
+          },
+          "variable.parameter": {
+            "color": "{{red|lower}}",
+            "font_style": "italic"
+          },
+          "variable.special": {
+            "color": "{{red|lower}}",
+            "font_style": "italic"
+          },
+          "variant": {
+            "color": "{{cyan|lower}}"
+          }
+        }
+      }
+    }

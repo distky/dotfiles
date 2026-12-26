@@ -1,0 +1,108 @@
+onboarding = false
+
+# Dark and light colors follow the terminal appearance; they are rendered from
+# themes/palette.toml. The named theme is only the base they replace.
+[theme]
+name = "dracula"
+auto_switch = true
+dark_name = "dracula"
+light_name = "dracula"
+
+# BEGIN_RENDERED_THEME (themes/render.py, do not edit)
+[theme.custom.dark]
+panel_bg = "reset"
+accent = "#CBA6F7"
+text = "#CDD6F4"
+overlay0 = "#6C7086"
+mauve = "#CBA6F7"
+green = "#A6E3A1"
+yellow = "#F9E2AF"
+red = "#F38BA8"
+blue = "#CBA6F7"
+teal = "#94E2D5"
+peach = "#FAB387"
+# The rest of herdr's colors, so nothing comes from the base theme. Shades
+# follow the catppuccin roles in tmux.conf.
+sidebar_bg = "#14141F"
+active_row_bg = "#2E2E40"
+selection_bg = "#45475A"
+surface0 = "#282939"
+surface1 = "#45475A"
+surface_dim = "#232434"
+overlay1 = "#7F849C"
+subtext0 = "#A9B0CB"
+
+[theme.custom.light]
+panel_bg = "reset"
+accent = "#8839EF"
+text = "#4C4F69"
+overlay0 = "#7C7F93"
+mauve = "#8839EF"
+green = "#40A02B"
+yellow = "#DF8E1D"
+red = "#D20F39"
+blue = "#8839EF"
+teal = "#179299"
+peach = "#FE640B"
+# The rest of herdr's colors, so nothing comes from the base theme. Shades
+# follow the catppuccin roles in tmux.conf.
+sidebar_bg = "#E5E7EB"
+active_row_bg = "#D8DAE1"
+selection_bg = "#BCC0CC"
+surface0 = "#E0E2E8"
+surface1 = "#BCC0CC"
+surface_dim = "#E7E9EE"
+overlay1 = "#72758B"
+subtext0 = "#5E6179"
+# END_RENDERED_THEME
+
+# Keys mirror dot_tmux.conf (prefix C-s, vi panes, r reloads) plus tmux defaults.
+[keys]
+prefix = "ctrl+s"
+
+# tmux: r reloads config (dot_tmux.conf). Resize mode moves to shift+r.
+reload_config = "prefix+r"
+resize_mode = "prefix+shift+r"
+
+# tmux: h/j/k/l select-pane (dot_tmux.conf)
+focus_pane_left = "prefix+h"
+focus_pane_down = "prefix+j"
+focus_pane_up = "prefix+k"
+focus_pane_right = "prefix+l"
+
+# tmux: % splits side by side, " stacks. herdr's v / - kept as aliases.
+split_vertical = ["prefix+%", "prefix+v"]
+split_horizontal = ['prefix+"', "prefix+minus"]
+
+# tmux: o next pane, ; last pane, x kill pane, z zoom
+cycle_pane_next = ["prefix+o", "prefix+tab"]
+last_pane = "prefix+;"
+close_pane = "prefix+x"
+zoom = "prefix+z"
+
+# tmux windows -> herdr tabs: c new, n/p next/prev, 1..9, comma rename, & kill
+new_tab = "prefix+c"
+next_tab = "prefix+n"
+previous_tab = "prefix+p"
+switch_tab = "prefix+1..9"
+rename_tab = "prefix+,"
+close_tab = "prefix+&"
+
+# tmux sessions -> herdr workspaces: s/w choose, $ rename, ( ) prev/next, d detach
+workspace_picker = ["prefix+s", "prefix+w"]
+rename_workspace = "prefix+$"
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
+detach = "prefix+d"
+
+# tmux: [ copy mode (vi keys are built in)
+copy_mode = "prefix+["
+
+# herdr actions displaced by the tmux keys above
+settings = "prefix+shift+s"
+open_notification_target = "prefix+shift+o"
+
+[ui]
+# tmux-like: status bar at the bottom, new windows don't prompt for a name
+tab_bar_position = "bottom"
+prompt_new_tab_name = false

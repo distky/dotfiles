@@ -1,0 +1,89 @@
+# Main background, empty for terminal default, need to be empty if you want transparent background
+theme[main_bg]="{{bg}}"
+
+# Main text color
+theme[main_fg]="{{fg|lower}}"
+
+# Title color for boxes
+theme[title]="{{fg|lower}}"
+
+# Highlight color for keyboard shortcuts
+theme[hi_fg]="{{purple|lower}}"
+
+# Background color of selected item in processes box
+theme[selected_bg]="{{selection}}"
+
+# Foreground color of selected item in processes box
+theme[selected_fg]="{{fg|lower}}"
+
+# Color of inactive/disabled text
+theme[inactive_fg]="{{comment|lower}}"
+
+# Color of text appearing on top of graphs, i.e uptime and current network graph scaling
+theme[graph_text]="{{fg|lower}}"
+
+# Background color of the percentage meters
+theme[meter_bg]="{{selection}}"
+
+# Misc colors for processes box including mini cpu graphs, details memory graph and details status text
+theme[proc_misc]="{{purple|lower}}"
+
+# Cpu box outline color
+theme[cpu_box]="{{purple|lower}}"
+
+# Memory/disks box outline color
+theme[mem_box]="{{green|lower}}"
+
+# Net up/down box outline color
+theme[net_box]="{{red|lower}}"
+
+# Processes box outline color
+theme[proc_box]="{{cyan|lower}}"
+
+# Box divider line and small boxes line color
+theme[div_line]="{{selection}}"
+
+# Temperature graph colors
+theme[temp_start]="{{purple|lower}}"
+theme[temp_mid]="{{pink|lower}}"
+theme[temp_end]="{{red|lower}}"
+
+# CPU graph colors
+theme[cpu_start]="{{purple|lower}}"
+theme[cpu_mid]="{{cyan|lower}}"
+theme[cpu_end]="{{green|lower}}"
+
+# Mem/Disk free meter
+theme[free_start]="{{pink|lower}}"
+theme[free_mid]="{{pink|lower}}"
+theme[free_end]="{{red|lower}}"
+
+# Mem/Disk cached meter
+theme[cached_start]="{{cyan|lower}}"
+theme[cached_mid]="{{cyan|lower}}"
+theme[cached_end]="{{purple|lower}}"
+
+# Mem/Disk available meter
+theme[available_start]="{{yellow|lower}}"
+theme[available_mid]="{{orange|lower}}"
+theme[available_end]="{{red|lower}}"
+
+# Mem/Disk used meter
+theme[used_start]="{{green|lower}}"
+theme[used_mid]="{{cyan|lower}}"
+theme[used_end]="{{purple|lower}}"
+
+# Download graph colors
+theme[download_start]="{{purple|lower}}"
+theme[download_mid]="{{green|lower}}"
+theme[download_end]="{{cyan|lower}}"
+
+# Upload graph colors
+theme[upload_start]="{{purple|lower}}"
+theme[upload_mid]="{{pink|lower}}"
+theme[upload_end]="{{red|lower}}"
+
+# Process box color gradient for threads, mem and cpu usage
+theme[process_start]="{{green|lower}}"
+theme[process_mid]="{{cyan|lower}}"
+theme[process_end]="{{purple|lower}}"

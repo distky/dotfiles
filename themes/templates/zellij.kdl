@@ -1,0 +1,15 @@
+themes {
+  {{slug}} {
+    bg "{{selection}}" // Surface2
+    fg "{{selection}}" // Text
+    red "{{red}}"
+    green "{{comment}}"
+    blue "{{purple}}"
+    yellow "{{yellow}}"
+    magenta "{{pink}}" // Pink
+    orange "{{orange}}" // Peach
+    cyan "{{cyan}}" // Sky
+    black "{{bg}}" // Mantle
+    white "{{purple}}" // Text
+  }
+}

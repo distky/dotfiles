@@ -1,0 +1,13 @@
+AGENTS.md
+CLAUDE.md
+docs/
+.scratch/
+GLOSSARY.md
+README.md
+LICENSE
+tests/
+themes/
+PALETTE.md
+tools/
+justfile
+public/

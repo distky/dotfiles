@@ -1,0 +1,22 @@
+# Ignore version control directories
+\.git
+\.gitignore
+\.gitmodules
+\.jj
+
+# Ignore temporary or backup files
+.*~$
+.*\.swp$
+.*\.bak$
+.*\.tmp$
+
+# Ignore OS-specific files
+\.DS_Store
+Thumbs\.db
+
+# Ignore any specific files or directories
+node_modules
+vendor
+env
+dist
+
