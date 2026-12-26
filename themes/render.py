@@ -320,6 +320,8 @@ TARGETS = [
     Each("zellij.kdl", both("dot_config/zellij/themes/palette-{}.kdl")),
     Joined("zed-theme.json", "zed.json", "dot_config/zed/themes/palette.json", sep=",\n"),
     Block("herdr.toml", "dot_config/herdr/config.toml", sep="\n"),
+    Block("lazygit.yml", "dot_config/lazygit/config.yml",
+          begin="  # BEGIN_RENDERED_THEME (themes/render.py, do not edit)", end="  # END_RENDERED_THEME"),
     Each("tmux.conf", both("dot_config/tmux/palette-{}.conf")),
     Joined("nvim-palette.lua", "nvim-palette-module.lua", "dot_config/nvim/lua/distky/palette.lua", sep="\n"),
     Each("claude.json", both("dot_claude/themes/palette-{}.json")),

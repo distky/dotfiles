@@ -57,7 +57,7 @@ rustup component add rust-analyzer rustfmt clippy
 
 ### Theme
 
-Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, Neovim, tmux, yazi, Zed and zellij. That file is a link to one of the palettes in `themes/palettes/`.
+Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, lazygit, Neovim, tmux, yazi, Zed and zellij. That file is a link to one of the palettes in `themes/palettes/`.
 
 ```sh
 just palette              # pick a palette, with a preview, and switch every tool to it

@@ -35,15 +35,8 @@ require("lazy").setup({
 				end,
 			},
 			indent = { enabled = true, indent = { char = "┊" } },
-			-- lazygit themed from the current colorscheme, follows light/dark
-			lazygit = {
-				enabled = true,
-				-- the default groups are both plain text color, so the focused panel didn't stand out
-				theme = {
-					activeBorderColor = { fg = "Identifier", bold = true }, -- cyan
-					inactiveBorderColor = { fg = "Comment" },
-				},
-			},
+			-- its colors come from ~/.config/lazygit/config.yml, which wins over snacks' theme
+			lazygit = { enabled = true },
 			-- dressing.nvim owns vim.ui.input / vim.ui.select (select via telescope)
 			-- input = { enabled = true },
 			notifier = { enabled = true },

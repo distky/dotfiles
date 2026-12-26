@@ -1,0 +1,36 @@
+# On macOS this file is only read while ~/Library/Application Support/lazygit
+# has no config.yml, which would win.
+gui:
+  nerdFontsVersion: "3"
+  # lazygit asks the terminal which of the two applies. They also win over the
+  # theme that snacks.nvim passes when lazygit runs inside Neovim.
+  # BEGIN_RENDERED_THEME (themes/render.py, do not edit)
+  darkTheme:
+    activeBorderColor: ["#94E2D5", bold]
+    inactiveBorderColor: ["#6C7086"]
+    searchingActiveBorderColor: ["#CBA6F7", bold]
+    optionsTextColor: ["#CBA6F7"]
+    defaultFgColor: ["#CDD6F4"]
+    unstagedChangesColor: ["#F38BA8"]
+    # Faint tints: the text on them keeps its own colors, so it has to stay readable.
+    selectedLineBgColor: ["#494060"]
+    inactiveViewSelectedLineBgColor: ["#323244"]
+    cherryPickedCommitFgColor: ["#CDD6F4"]
+    cherryPickedCommitBgColor: ["#415960"]
+    markedBaseCommitFgColor: ["#CDD6F4"]
+    markedBaseCommitBgColor: ["#605955"]
+  lightTheme:
+    activeBorderColor: ["#179299", bold]
+    inactiveBorderColor: ["#7C7F93"]
+    searchingActiveBorderColor: ["#8839EF", bold]
+    optionsTextColor: ["#8839EF"]
+    defaultFgColor: ["#4C4F69"]
+    unstagedChangesColor: ["#D20F39"]
+    # Faint tints: the text on them keeps its own colors, so it has to stay readable.
+    selectedLineBgColor: ["#E0D5F4"]
+    inactiveViewSelectedLineBgColor: ["#D6D8E0"]
+    cherryPickedCommitFgColor: ["#4C4F69"]
+    cherryPickedCommitBgColor: ["#AED4D9"]
+    markedBaseCommitFgColor: ["#4C4F69"]
+    markedBaseCommitBgColor: ["#EAD3B4"]
+  # END_RENDERED_THEME

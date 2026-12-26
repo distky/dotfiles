@@ -29,6 +29,22 @@ return {
 		nontext = "#45475A",
 		white = "#CDD6F4",
 		black = "#14141F",
+		-- fainter than `selection`, so a selection shows on the cursor line
+		cursorline = "#303042",
+		-- backgrounds that keep the text's own colors readable; `text` is the
+		-- changed part of a changed line
+		diff = {
+			add = "#364143",
+			change = "#2C3642",
+			delete = "#493446",
+			text = "#445D63",
+		},
+		-- git signs of staged changes: the same colors, muted
+		staged = {
+			add = "#709473",
+			change = "#659492",
+			delete = "#9E5F77",
+		},
 		-- markdown heading bars, H1..H6: each heading color tinted into the background
 		heading_bg = {
 			"#4D4257", "#443C5A",
@@ -72,6 +88,22 @@ return {
 		nontext = "#BCC0CC",
 		white = "#4C4F69",
 		black = "#E1E3E6",
+		-- fainter than `selection`, so a selection shows on the cursor line
+		cursorline = "#D8DBE3",
+		-- backgrounds that keep the text's own colors readable; `text` is the
+		-- changed part of a changed line
+		diff = {
+			add = "#D5E5D7",
+			change = "#D9E8EC",
+			delete = "#EBCFD9",
+			text = "#B3D6DB",
+		},
+		-- git signs of staged changes: the same colors, muted
+		staged = {
+			add = "#6CB45E",
+			change = "#4DAAB0",
+			delete = "#D94868",
+		},
 		-- markdown heading bars, H1..H6: each heading color tinted into the background
 		heading_bg = {
 			"#EED8ED", "#DACCF4",

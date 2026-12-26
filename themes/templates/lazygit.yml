@@ -1,0 +1,14 @@
+  {{appearance}}Theme:
+    activeBorderColor: ["{{cyan}}", bold]
+    inactiveBorderColor: ["{{comment}}"]
+    searchingActiveBorderColor: ["{{purple}}", bold]
+    optionsTextColor: ["{{purple}}"]
+    defaultFgColor: ["{{fg}}"]
+    unstagedChangesColor: ["{{red}}"]
+    # Faint tints: the text on them keeps its own colors, so it has to stay readable.
+    selectedLineBgColor: ["{{mix(bg, purple, pick(0.25, 0.15))}}"]
+    inactiveViewSelectedLineBgColor: ["{{mix(bg, selection, 0.5)}}"]
+    cherryPickedCommitFgColor: ["{{fg}}"]
+    cherryPickedCommitBgColor: ["{{mix(bg, cyan, 0.3)}}"]
+    markedBaseCommitFgColor: ["{{fg}}"]
+    markedBaseCommitBgColor: ["{{mix(bg, yellow, 0.3)}}"]
