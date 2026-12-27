@@ -16,8 +16,8 @@ class Switch(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.repo = Path(tmp.name).resolve() / "repo"
-        shutil.copytree(REPO, self.repo, symlinks=True, ignore=shutil.ignore_patterns(".git", ".scratch", "nvim-data"))
-        self.current = self.repo / "themes/palette.toml"
+        shutil.copytree(REPO, self.repo, symlinks=True, ignore=shutil.ignore_patterns(".git", ".scratch", "nvim-data", "current.toml"))
+        self.current = self.repo / "themes/current.toml"
         # Records what would be run, instead of running it.
         self.bin = self.repo.parent / "bin"
         self.bin.mkdir()
@@ -71,6 +71,69 @@ class Switch(unittest.TestCase):
         self.assertFalse([p for p in applied if p.endswith(("btop.conf", "PALETTE.md"))])
         self.assertIn("bat cache --build", self.log.read_text())
 
+    def git(self, *args):
+        return subprocess.check_output(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                                       cwd=self.repo, text=True)
+
+    def commit_all(self):
+        # The copy came with the palette in use here; a commit holds the committed one.
+        subprocess.run([sys.executable, "themes/render.py"], cwd=self.repo, check=True, stdout=subprocess.DEVNULL)
+        self.git("init", "-q")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "start")
+
+    def test_git_does_not_see_a_switch(self):
+        self.commit_all()
+        committed = self.ghostty()
+        for name in ("one", "two"):
+            self.assertEqual(self.run_switch(name).returncode, 0)
+            self.assertNotEqual(self.ghostty(), committed)
+            self.assertEqual(self.git("status", "--porcelain"), "")
+        archived = self.git("archive", "HEAD", "dot_config/ghostty/themes/palette-dark")
+        self.assertIn(committed.splitlines()[-1], archived.upper())
+
+    def test_git_need_not_filter_again_after_a_render(self):
+        self.commit_all()
+        self.assertEqual(self.run_switch("one").returncode, 0)
+        self.assertEqual(self.git("diff-files", "--name-only"), "")
+        subprocess.run([sys.executable, "themes/render.py"], cwd=self.repo, check=True, stdout=subprocess.DEVNULL)
+        self.assertEqual(self.git("diff-files", "--name-only"), "")
+
+    def test_a_render_stages_no_edits(self):
+        self.commit_all()
+        config = self.repo / "dot_config/herdr/config.toml"
+        config.write_text(config.read_text() + "# mine\n")
+        self.assertEqual(self.run_switch("one").returncode, 0)
+        self.assertEqual(self.git("diff", "--cached", "--name-only"), "")
+        self.assertEqual(self.git("diff-files", "--name-only").split(), ["dot_config/herdr/config.toml"])
+
+    def test_the_filter_is_quiet_when_git_goes_away(self):
+        reader, writer = os.pipe()
+        os.close(reader)
+        rel = "dot_config/ghostty/themes/palette-dark"
+        with os.fdopen(writer, "w") as gone:
+            done = subprocess.run([sys.executable, "themes/render.py", "--clean", rel], cwd=self.repo, stdout=gone,
+                                  input=(self.repo / rel).read_text(), stderr=subprocess.PIPE, text=True)
+        self.assertEqual((done.returncode, done.stderr), (1, ""))
+
+    def test_git_still_sees_edits_around_a_rendered_block(self):
+        self.commit_all()
+        self.run_switch("one")
+        config = self.repo / "dot_config/herdr/config.toml"
+        config.write_text(config.read_text() + "# mine\n")
+        changed = [l for l in self.git("diff", "-U0").splitlines() if l[0] in "+-" and l[:3] not in ("+++", "---")]
+        self.assertEqual(changed, ["+# mine"])
+
+    def test_git_sees_a_change_of_the_committed_palette_while_another_is_in_use(self):
+        self.commit_all()
+        self.run_switch("one")
+        self.git("status")
+        (self.repo / "themes/palette.toml").unlink()
+        (self.repo / "themes/palette.toml").symlink_to("palettes/two.toml")
+        subprocess.run([sys.executable, "themes/render.py"], cwd=self.repo, check=True, stdout=subprocess.DEVNULL)
+        self.assertIn("112233", self.ghostty())
+        self.assertIn("445566", self.git("diff", "dot_config/ghostty/themes/palette-dark").upper())
+
     def test_a_palette_that_does_not_render_changes_nothing(self):
         self.run_switch("one")
         before = self.ghostty()
@@ -81,7 +144,7 @@ class Switch(unittest.TestCase):
 
     def test_refuses_an_unknown_palette_and_one_that_would_be_lost(self):
         self.assertIn("there are:", self.run_switch("nope").stdout)
-        self.current.unlink()
+        self.current.unlink(missing_ok=True)
         self.current.write_text("mine")
         self.assertEqual(self.run_switch("one").returncode, 1)
         self.assertEqual(self.current.read_text(), "mine")

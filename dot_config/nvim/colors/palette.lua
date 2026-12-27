@@ -17,7 +17,7 @@ local groups = require("dracula.groups").setup({
 	colors = palette,
 	italic_comment = true,
 	show_end_of_buffer = false,
-})
+}) --[[@as table<string, vim.api.keyset.highlight>]]
 
 -- Transparent background: the terminal draws it.
 for _, name in ipairs({ "Normal", "SignColumn", "NvimTreeNormal", "NvimTreeVertSplit", "NeoTreeNormal", "NeoTreeNormalNC" }) do

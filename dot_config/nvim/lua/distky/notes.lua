@@ -748,7 +748,7 @@ end
 -- a YAML comment and the tag is lost, so there the edit loses its `#`.
 function M.on_rename(err, result, ctx, config)
 	local function clean(uri, edits)
-		local lines = read(vim.uri_to_fname(uri))
+		local lines = read(vim.uri.to_fname(uri))
 		for _, edit in ipairs(edits) do
 			if edit.newText and format.in_frontmatter(lines, edit.range.start.line + 1) then
 				edit.newText = edit.newText:gsub("^#+", "")

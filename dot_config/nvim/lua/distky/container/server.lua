@@ -72,14 +72,14 @@ local function start(ws, name)
 	if process and not process.is_closing() then
 		return
 	end
-	local config = vim.deepcopy(vim.lsp.config[name])
+	local config = vim.deepcopy(assert(vim.lsp.config[name]))
 	config.root_dir = ws.root
 	vim.lsp.start(config, { attach = false })
 end
 
 function M.config(name, server)
 	assert(server.filetypes, name .. " runs in the container, so its language pack must give its filetypes")
-	local takes = server.takes or function()
+	local takes = server.takes or function(_)
 		return true
 	end
 	servers[name] = { filetypes = server.filetypes, takes = takes }
@@ -126,7 +126,7 @@ function M.config(name, server)
 			params.processId = vim.NIL
 			local ws = require("distky.container").workspace(config.root_dir)
 			params.workspaceFolders = vim.tbl_map(function(folder)
-				return { uri = vim.uri_from_fname(folder), name = vim.fs.basename(folder) }
+				return { uri = vim.uri.from_fname(folder), name = vim.fs.basename(folder) }
 			end, ws and ws.folders or { config.root_dir })
 			if before_init then
 				before_init(params, config)

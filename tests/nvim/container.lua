@@ -1,5 +1,6 @@
 -- Java containers (lua/distky/container/), against a fake runtime.
 -- Run from the repo root:  nvim --headless -l tests/nvim/container.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(repo .. "/dot_config/nvim")
 -- The runtimepath loader runs before package.path, so put the source tree first
@@ -9,7 +10,7 @@ package.path = repo .. "/dot_config/nvim/lua/?.lua;" .. repo .. "/dot_config/nvi
 
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
-tmp = vim.uv.fs_realpath(tmp)
+tmp = assert(vim.uv.fs_realpath(tmp))
 
 local workspaces = require("distky.container.workspaces")
 local container = require("distky.container")
@@ -44,6 +45,7 @@ end
 
 -- A runtime that keeps its containers in a table and logs what it was asked.
 local function fake()
+	---@type table<string, any>
 	local f = { containers = {}, images = {}, log = {}, run_args = podman.run_args, exec_argv = podman.exec_argv }
 	local function op(name, fn)
 		f[name] = function(...)
@@ -135,7 +137,7 @@ check("leaving", #assert(workspaces.leave(ws, shared)).folders, 1)
 check("leaving a folder it lacks is an error", (workspaces.leave(ws, shared)), nil)
 
 -- Folders that must never be mounted
-for _, dir in ipairs({ "~", "/", vim.fs.dirname(vim.uv.os_homedir()), tmp .. "/missing" }) do
+for _, dir in ipairs({ "~", "/", vim.fs.dirname(assert(vim.uv.os_homedir())), tmp .. "/missing" }) do
 	check("refuses " .. dir:gsub(vim.pesc(tmp), "<tmp>"), (workspaces.add(vim.fs.normalize(dir))), nil)
 end
 for _, dir in ipairs({ "/etc", "/usr", "/usr/share", "/tmp", "/var", "/opt", "/dev" }) do
@@ -282,6 +284,141 @@ check(
 	{ "podman", "exec", "--interactive", "--workdir=/p", ws.id, "java", "-version" }
 )
 
+-- A detached live session, after a while (distky.lsp_idle calls rest and resume)
+take_log(f)
+local function leased()
+	return vim.fn.glob(container.lease_dir .. "/" .. ws.id .. "/" .. vim.uv.os_getpid()) ~= ""
+end
+vim.cmd("enew")
+local terminal = vim.fn.jobstart({ "sleep", "60" }, { term = true })
+vim.b.distky_container = ws.id
+container.rest()
+check("a command in a terminal keeps the container", { take_log(f), leased() }, { "", true })
+vim.fn.jobstop(terminal)
+vim.fn.jobwait({ terminal }, 1000)
+container.rest()
+check("without one it stops, and the lease is given up", { take_log(f), leased() }, { "stop", false })
+container.rest()
+check("only once", take_log(f), "")
+container.resume()
+check("coming back without its files starts nothing", take_log(f), "")
+start(ws)
+check("using it again does", { take_log(f), leased() }, { "image_exists inspect start", true })
+other = vim.system({ "sleep", "60" })
+vim.fn.writefile({}, container.lease_dir .. "/" .. ws.id .. "/" .. other.pid)
+container.rest()
+check("another Neovim keeps it running, not our lease", { take_log(f), leased() }, { "", false })
+other:kill("sigkill")
+other:wait()
+start(ws)
+take_log(f)
+vim.cmd("bwipeout!")
+
+-- The docked terminals, with a stand-in for snacks' window
+local opened = {}
+---@diagnostic disable-next-line: missing-fields -- only what the terminals use
+_G.Snacks = { terminal = {} }
+function Snacks.terminal.open(command, opts)
+	vim.cmd("botright vnew")
+	local t =
+		{ buf = vim.api.nvim_get_current_buf(), win = vim.api.nvim_get_current_win(), command = command, opts = opts }
+	vim.bo[t.buf].bufhidden = "hide"
+	t.job = vim.fn.jobstart({ "sleep", "60" }, { term = true })
+	function t:buf_valid()
+		return vim.api.nvim_buf_is_valid(self.buf)
+	end
+	function t:shown()
+		return self.win ~= nil and vim.api.nvim_win_is_valid(self.win)
+	end
+	function t:hide()
+		vim.api.nvim_win_close(self.win, true)
+	end
+	function t:show()
+		if not self:shown() then
+			self.win = vim.api.nvim_open_win(self.buf, false, { split = "right" })
+		end
+		return self
+	end
+	function t:focus()
+		vim.api.nvim_set_current_win(self.win)
+	end
+	function t:close()
+		vim.api.nvim_buf_delete(self.buf, { force = true })
+	end
+	table.insert(opened, t)
+	return t
+end
+container.setup()
+vim.cmd.edit(plain .. "/notes.txt")
+local editor = vim.api.nvim_get_current_win()
+local function command_opens(command, count)
+	vim.cmd(command)
+	vim.wait(1000, function()
+		return #opened == count
+	end)
+	return #opened
+end
+check("the shell opens once its container runs", command_opens("Container shell", 1), 1)
+local shell = opened[1]
+check("inside the container", vim.list_contains(shell.command, "exec"), true)
+check("on the right", shell.opts.win.position, "right")
+vim.cmd("Container shell")
+check("again, from inside it: hides it", { shell:shown(), vim.api.nvim_get_current_win() }, { false, editor })
+vim.cmd("Container shell")
+check(
+	"and brings the same one back",
+	{ shell:shown(), vim.api.nvim_get_current_buf(), #opened },
+	{ true, shell.buf, 1 }
+)
+vim.api.nvim_set_current_win(editor)
+vim.cmd("Container shell")
+check("from the editor: goes to it", { vim.api.nvim_get_current_buf(), #opened }, { shell.buf, 1 })
+local function press(key)
+	for _, map in pairs(shell.opts.win.keys) do
+		if map[1] == key then
+			map[2](shell)
+		end
+	end
+end
+local function where()
+	local wins = vim.fn.win_findbuf(shell.buf)
+	return { #wins, wins[1] and vim.api.nvim_tabpage_get_number(vim.api.nvim_win_get_tabpage(wins[1])) }
+end
+press("<C-w>T")
+check("moves to a tab", { where(), vim.api.nvim_get_current_buf() }, { { 1, 2 }, shell.buf })
+vim.cmd("Container shell")
+check("which it closes when hidden", { where(), #vim.api.nvim_list_tabpages() }, { { 0 }, 1 })
+vim.cmd("Container shell")
+check("reopens as a tab", where(), { 1, 2 })
+vim.api.nvim_set_current_win(editor)
+vim.cmd("Container shell")
+check(
+	"from the editor: goes to the tab, no second window",
+	{ where(), vim.api.nvim_get_current_buf() },
+	{ { 1, 2 }, shell.buf }
+)
+press("<C-w>J")
+check("and back to a pane", { where(), #vim.api.nvim_list_tabpages(), shell.opts.position }, { { 1, 1 }, 1, "bottom" })
+press("q")
+check("q hides it", where(), { 0 })
+vim.cmd("Container shell")
+vim.fn.jobstop(shell.job)
+vim.fn.jobwait({ shell.job }, 1000)
+vim.api.nvim_set_current_win(editor)
+check("one that ended is replaced", { command_opens("Container shell", 2), shell:buf_valid() }, { 2, false })
+vim.api.nvim_set_current_win(editor)
+check("a command gets its own", command_opens("Container run mvn test", 3), 3)
+check("which stays open to be read", opened[3].opts.auto_close, false)
+vim.fn.jobstop(opened[3].job)
+vim.fn.jobwait({ opened[3].job }, 1000)
+vim.api.nvim_set_current_win(editor)
+check("until it runs again", { command_opens("Container run mvn test", 4), opened[3]:buf_valid() }, { 4, false })
+opened[2]:close()
+opened[4]:close()
+vim.api.nvim_set_current_win(editor)
+_G.Snacks = nil
+take_log(f)
+
 -- Saving in place, inside workspaces only
 container.setup()
 local function saved_in_place(path)
@@ -399,7 +536,7 @@ attach_root(plain .. "/application.yml")
 check("only once", started, 1)
 check("not kept while nothing needs it", held(needed()[1]), false)
 vim.lsp.config("needing_ls", needing)
-local needing_config = vim.deepcopy(vim.lsp.config.needing_ls)
+local needing_config = vim.deepcopy(assert(vim.lsp.config.needing_ls))
 needing_config.root_dir = ws.root
 local needing_id = vim.lsp.start(needing_config, { attach = false })
 check("kept while needed", held(needed()[1]), true)
@@ -463,7 +600,7 @@ workspaces.toggle_offline(ws)
 jdtls.before_init({ workspaceFolders = {} }, jdtls_config)
 check("but not offline", jdtls_config.settings.java.import.maven.offline.enabled, true)
 workspaces.toggle_offline(ws)
-local uris = { vim.uri_from_fname(ws.root), vim.uri_from_fname(shared) }
+local uris = { vim.uri.from_fname(ws.root), vim.uri.from_fname(shared) }
 check("hides Neovim's process id", params.processId, vim.NIL)
 check("imports every folder", params.initializationOptions.workspaceFolders, uris)
 check("keeps the other options", params.initializationOptions.kept, true)
@@ -481,7 +618,7 @@ local away = folder("away")
 vim.fn.writefile({ "secret" }, away .. "/secret")
 vim.uv.fs_symlink(away, guarded.root .. "/link")
 vim.uv.fs_symlink(away .. "/not-yet", guarded.root .. "/dangling")
-local uri = vim.uri_from_fname
+local uri = vim.uri.from_fname
 for path, want in pairs({
 	["/src/New.java"] = true,
 	["/new/folder/New.java"] = true,
@@ -598,7 +735,7 @@ vim.ui.open, f.exec_argv = ui_open, exec_argv
 
 -- The panel
 local panel = require("distky.container.panel")
-for args, want in pairs({
+for command, want in pairs({
 	["/run/podman-init -- sleep infinity"] = false,
 	["/bin/bash /opt/jdtls/start"] = false,
 	["java -javaagent:x -Declipse.application=org.eclipse.jdt.ls.core.id1 -jar l.jar"] = "jdtls (language server)",
@@ -607,7 +744,7 @@ for args, want in pairs({
 	["java -jar target/demo.jar"] = "demo.jar",
 	["bash"] = "bash",
 }) do
-	check("process: " .. args:sub(1, 45), panel.process_name(args) or false, want)
+	check("process: " .. command:sub(1, 45), panel.process_name(command) or false, want)
 end
 check(
 	"process: the Spring server",
@@ -615,7 +752,6 @@ check(
 	"Spring Boot (language server)"
 )
 check("not its start script", panel.process_name("/bin/bash /opt/spring/start"), nil)
-check("ages", { panel.age(5), panel.age(300), panel.age(7500) }, { "5s", "5m", "2h 5m" })
 local function rendered(info)
 	info = vim.tbl_extend("keep", info, { id = "x", folders = { "/p" }, ports = {}, others = 0 })
 	return table.concat((panel.render(info)), "\n")

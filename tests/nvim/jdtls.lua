@@ -1,6 +1,7 @@
 -- Reaching jdtls (lua/distky/languages/java/jdtls.lua), and which one the
 -- debugger uses when several workspaces are open.
 -- Run from the repo root:  nvim --headless -l tests/nvim/jdtls.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.
@@ -61,7 +62,7 @@ end
 local jdtls = require("distky.languages.java.jdtls")
 local function root_for(where)
 	local client, ws = jdtls.find(where)
-	return client and { client.config.root_dir, ws.root }
+	return client and ws and { client.config.root_dir, ws.root }
 end
 
 check("a path gets its workspace's jdtls", root_for("/work/b/src/B.java"), { "/work/b", "/work/b" })

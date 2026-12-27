@@ -72,7 +72,7 @@
     "rainbow_violet_shimmer": "ansi256(126)",
     "professionalBlue": "ansi256(6)",
     "chromeYellow": "ansi256(3)",
-    "clawd_body": "ansi256(4)",
+    "clawd_body": "rgb(215,119,87)",
     "clawd_background": "ansi256(89)"
   }
 }

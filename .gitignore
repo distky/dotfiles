@@ -1,2 +1,5 @@
 *.mdb
 *.DS_STORE
+# The palette in use on this machine (themes/switch.py)
+themes/current.toml
+themes/current.toml.new

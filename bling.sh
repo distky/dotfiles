@@ -27,7 +27,23 @@ shell_name=${shell_name##*/}  # strip any path (usually unnecessary)
 shell_name=${shell_name#-}    # strip leading dash
 
 # bat for cat
-alias cat='bat --style=plain --pager=never' 2>/dev/null
+alias cat='bat --style=plain --paging=never' 2>/dev/null
+
+# nvl: pick a live Neovim session and attach to it; nvl <name> goes straight to a
+# single match. <leader>wd leaves it running and comes back to the shell.
+if [ "$(command -v nvim)" ] && [ "$(command -v fzf)" ]; then
+    nvl() {
+        _nvl=$(nvim -l "${XDG_CONFIG_HOME:-$HOME/.config}/nvim/live-sessions.lua") || return
+        if [ -z "$_nvl" ]; then
+            echo "No live sessions to attach to. In Neovim, <leader>wa keeps it as one." >&2
+            return 1
+        fi
+        # Shows all but the socket; searches the name and the folder.
+        _nvl=$(printf '%s\n' "$_nvl" | fzf --delimiter='\t' --with-nth=2.. --nth=1,3 --tabstop=1 \
+            --height=~50% --reverse --prompt='Live session: ' ${1:+--select-1 --query="$*"}) || return
+        nvim --server "${_nvl%%	*}" --remote-ui
+    }
+fi
 
 # set ATUIN_INIT_FLAGS in your ~/.bashrc before ublue-bling is sourced.
 # Atuin allows these flags: "--disable-up-arrow" and/or "--disable-ctrl-r"

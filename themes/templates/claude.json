@@ -80,7 +80,7 @@
 
     "professionalBlue": "{{cyan|lower}}",
     "chromeYellow": "{{yellow|lower}}",
-    "clawd_body": "{{purple|lower}}",
+    "clawd_body": "rgb(215,119,87)",
     "clawd_background": "{{bg|lower}}"
   }
 }

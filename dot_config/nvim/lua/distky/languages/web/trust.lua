@@ -31,7 +31,7 @@ function M.root(path)
 	if git then
 		return git
 	end
-	local home, top = vim.fs.normalize(vim.uv.os_homedir()), dir
+	local home, top = vim.fs.normalize(assert(vim.uv.os_homedir())), dir
 	local d = dir
 	while d ~= home and d ~= vim.fs.dirname(d) do
 		if vim.uv.fs_stat(d .. "/package.json") or vim.uv.fs_stat(d .. "/node_modules") then
@@ -46,6 +46,7 @@ end
 -- prompt, which one key answers, so that prompt is made to say "ignore".
 local function recorded(root)
 	local confirm, unknown = vim.fn.confirm, false
+	---@diagnostic disable-next-line: duplicate-set-field -- put back below
 	vim.fn.confirm = function()
 		unknown = true
 		return 1

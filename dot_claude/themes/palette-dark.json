@@ -80,7 +80,7 @@
 
     "professionalBlue": "#94e2d5",
     "chromeYellow": "#f9e2af",
-    "clawd_body": "#cba6f7",
+    "clawd_body": "rgb(215,119,87)",
     "clawd_background": "#1e1e2e"
   }
 }

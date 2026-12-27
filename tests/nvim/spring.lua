@@ -1,6 +1,7 @@
 -- Relaying between the Spring Boot language server and jdtls
 -- (lua/distky/languages/java/spring.lua), against fake clients.
 -- Run from the repo root:  nvim --headless -l tests/nvim/spring.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.
@@ -56,7 +57,7 @@ vim.lsp.get_client_by_id = function(id)
 end
 
 local function settle()
-	vim.wait(30, function() end)
+	vim.wait(30)
 end
 local function take(client)
 	settle()
@@ -213,7 +214,7 @@ for _, name in ipairs({ "stock", "shop" }) do
 	vim.fn.mkdir(tmp .. "/" .. name .. "/src", "p")
 	vim.fn.writefile({}, tmp .. "/" .. name .. "/pom.xml")
 	local health = symbol("@/health -- GET", 1)
-	health.location.uri = vim.uri_from_fname(tmp .. "/" .. name .. "/src/App.java")
+	health.location.uri = vim.uri.from_fname(tmp .. "/" .. name .. "/src/App.java")
 	table.insert(joined, health)
 end
 rows = symbols.rows("endpoints", joined, { root = tmp .. "/shop", folders = { tmp .. "/shop", tmp .. "/stock" } })

@@ -39,6 +39,20 @@ return {
 			sections = {
 				lualine_x = {
 					{
+						-- while <leader>sm would restore the sizes: vim-maximizer compares the
+						-- same way, so resizing by hand ends it
+						function()
+							return "󰊓 MAXIMIZED"
+						end,
+						cond = function()
+							local sizes = vim.t.maximizer_sizes
+							return sizes ~= nil and sizes.after == vim.fn.winrestcmd()
+						end,
+						color = function()
+							return { fg = require("distky.palette")[vim.o.background].orange, gui = "bold" }
+						end,
+					},
+					{
 						function()
 							return require("distky.debug_sessions").status()
 						end,
@@ -81,6 +95,14 @@ return {
 			},
 		}
 		lualine.setup(opts)
+
+		vim.api.nvim_create_autocmd("WinResized", {
+			group = vim.api.nvim_create_augroup("distky_lualine_maximized", { clear = true }),
+			desc = "Show or hide the maximized marker at once, not at the next refresh",
+			callback = function()
+				lualine.refresh()
+			end,
+		})
 
 		vim.api.nvim_create_autocmd("ColorScheme", {
 			group = vim.api.nvim_create_augroup("distky_lualine_theme", { clear = true }),

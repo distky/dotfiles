@@ -14,9 +14,25 @@ return {
 
 		local keymap = vim.keymap
 
-		keymap.set("n", "<leader>wr", "<cmd>SessionRestore<CR>", { desc = "Restore session for cwd" }) -- restore last workspace session for current directory
+		-- Loading a session closes every buffer, unsaved ones and terminals too.
+		local function load_with(command)
+			return function()
+				local unsaved = require("distky.unsaved")
+				unsaved.ask("This Neovim", unsaved.work(), "load a session", function(answer)
+					if answer == "save" then
+						local ok, err = unsaved.save_all()
+						if not ok then
+							return vim.notify("No session loaded: " .. err, vim.log.levels.ERROR)
+						end
+					end
+					vim.cmd(command)
+				end)
+			end
+		end
+
+		keymap.set("n", "<leader>wr", load_with("SessionRestore"), { desc = "Restore session for cwd" }) -- restore last workspace session for current directory
 		-- every folder with a saved session; <C-d> in the list deletes one
-		keymap.set("n", "<leader>wf", "<cmd>AutoSession search<CR>", { desc = "Find a saved session and open it" })
+		keymap.set("n", "<leader>wf", load_with("AutoSession search"), { desc = "Find a saved session and open it" })
 		keymap.set("n", "<leader>ws", "<cmd>SessionSave<CR>", { desc = "Save session for auto session root dir" }) -- save workspace session for current working directory
 	end,
 }

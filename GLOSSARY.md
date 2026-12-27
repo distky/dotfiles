@@ -52,6 +52,16 @@ _Avoid_: tool config, tool spec
 A web project whose own code may run on the host: its `node_modules` tools, config files and plugins. The user decides once per git repository. An untrusted one gets only the installed Svelte and TypeScript servers, with project code off.
 _Avoid_: safe project, allowed project (allowed is about a workspace's container)
 
+## Neovim sessions
+
+**Live session**:
+A running Neovim that you chose to keep, so you can leave it and come back to find everything as it was, unsaved edits and terminals included. One per folder, and named after it. Quitting ends it; leaving doesn't.
+_Avoid_: session (alone), server (that is a language server here), workspace (that is a Java container's)
+
+**Saved session**:
+A file recording which files and windows were open in a folder, from which Neovim can open them again. It holds no unsaved edits and nothing that was running.
+_Avoid_: session (alone), workspace session
+
 ## Java containers
 
 **Workspace**:
@@ -123,8 +133,16 @@ _Avoid_: timer, session
 ## Theming
 
 **Palette**:
-A data file in `themes/palettes/` holding every color role for each appearance; `themes/palette.toml` links to the one in use. The single source of truth for colors and the only file that names the palette; PALETTE.md is rendered from it.
+A data file in `themes/palettes/` holding every color role for each appearance. The single source of truth for colors and the only file that names the palette; PALETTE.md is rendered from it.
 _Avoid_: color scheme, theme (a theme is what one tool loads)
+
+**Committed palette**:
+The palette `themes/palette.toml` links to: the one git holds the rendered themes in, and the one a new machine starts with.
+_Avoid_: default palette
+
+**Palette in use**:
+The palette this machine shows, linked by `themes/current.toml`, which git ignores; the committed palette when that link is missing. Switching changes only this one.
+_Avoid_: current theme, active palette
 
 **Appearance**:
 Dark or light, one table each in the palette. Rendered themes are named after it (`palette-dark`, `palette-light`); tools that can follow the system appearance switch between them.
@@ -135,7 +153,7 @@ One tool's config file under `themes/templates/` with each color written as a pa
 _Avoid_: theme file (ambiguous with the rendered output)
 
 **Rendered theme**:
-A committed `dot_*` file produced by `themes/render.py` from a theme template for one appearance (or all appearances joined into one file). Edited only by rendering.
+A committed `dot_*` file produced by `themes/render.py` from a theme template for one appearance (or all appearances joined into one file). On disk it has the palette in use; git stores it in the committed palette. Edited only by rendering.
 _Avoid_: generated config, built theme
 
 **Public version**:

@@ -1,5 +1,6 @@
 -- Which program the debug keys act on (lua/distky/debug_sessions.lua), with a fake nvim-dap.
 -- Run from the repo root:  nvim --headless -l tests/nvim/debug_sessions.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.
@@ -14,6 +15,7 @@ local function check(name, got, want)
 end
 
 local roots, current, calls = {}, nil, {}
+---@type table<string, any>
 local dap = {
 	listeners = { before = { event_stopped = {} }, after = { initialize = {} }, on_session = {} },
 	defaults = { fallback = {} },

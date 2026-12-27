@@ -298,7 +298,7 @@ end
 
 function M.resolve(bufnr)
 	local name = vim.api.nvim_buf_get_name(bufnr_of(bufnr))
-	local dir = vim.fs.normalize(name ~= "" and vim.fs.dirname(name) or vim.uv.cwd())
+	local dir = vim.fs.normalize(name ~= "" and vim.fs.dirname(name) or assert(vim.uv.cwd()))
 	cache[dir] = cache[dir] or resolve_dir(dir)
 	return cache[dir]
 end

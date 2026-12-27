@@ -13,7 +13,7 @@ local function in_workspace(ws, uri)
 	if type(uri) ~= "string" or not uri:find("^file:") then
 		return false
 	end
-	local ok, path = pcall(vim.uri_to_fname, uri)
+	local ok, path = pcall(vim.uri.to_fname, uri)
 	return ok and workspaces.covers(ws, path)
 end
 

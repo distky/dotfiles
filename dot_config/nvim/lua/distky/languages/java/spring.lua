@@ -106,7 +106,9 @@ local handlers = {
 			return nil, vim.lsp.rpc_response_error(vim.lsp.protocol.ErrorCodes.InternalError, "jdtls isn't running")
 		end
 		local id = params.callbackCommandId
-		jdtls.commands[id] = function(arguments)
+		-- Neovim's type leaves out that a command's result is the answer to jdtls
+		local commands = jdtls.commands --[[@as table<string, function>]]
+		commands[id] = function(arguments)
 			if spring:is_stopped() then
 				return vim.NIL
 			end
@@ -169,7 +171,7 @@ local function fix_completions(client)
 	local request = client.request
 	client.request = function(self, method, params, handler, bufnr)
 		if method == "textDocument/completion" and handler then
-			local buf, position = vim.uri_to_bufnr(params.textDocument.uri), params.position
+			local buf, position = vim.uri.to_buf(params.textDocument.uri), params.position
 			if language_of(buf) then
 				local line = vim.api.nvim_buf_get_lines(buf, position.line, position.line + 1, false)[1] or ""
 				local rest = line:sub(vim.str_byteindex(line, self.offset_encoding, position.character, false) + 1)

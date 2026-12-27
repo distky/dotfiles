@@ -21,9 +21,15 @@ local M = {}
 local DAY = "%d%d%d%d%-%d%d%-%d%d"
 local CLOCK = "^%s*%- clock: (" .. DAY .. ") (%d%d:%d%d) %->%s*(.-)%s*$"
 
-local function noon(day)
+---@return integer year, integer month, integer day
+local function date_parts(day)
 	local y, m, d = day:match("^(%d+)%-(%d+)%-(%d+)$")
-	return os.time({ year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 12 })
+	return tonumber(y) --[[@as integer]], tonumber(m) --[[@as integer]], tonumber(d) --[[@as integer]]
+end
+
+local function noon(day)
+	local y, m, d = date_parts(day)
+	return os.time({ year = y, month = m, day = d, hour = 12 })
 end
 
 -- Start, end (inclusive), day and repeat of a line's deadline.
@@ -64,8 +70,7 @@ end
 -- gives its last one (01-31 +1m is 02-28).
 local function next_due(day, every, today)
 	local count, unit = every:match("^%+(%d+)(%a)$")
-	local y, m, d = day:match("^(%d+)%-(%d+)%-(%d+)$")
-	y, m, d = tonumber(y), tonumber(m), tonumber(d)
+	local y, m, d = date_parts(day)
 	local step, times = tonumber(count), 0
 	while true do
 		times = times + 1

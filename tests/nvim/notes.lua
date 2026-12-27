@@ -2,6 +2,7 @@
 -- (lua/distky/notes.lua, note_format.lua, note_tasks.lua), in a temporary vault. The rename
 -- checks use the real markdown-oxide when Mason has installed it.
 -- Run from the repo root:  nvim --headless -l tests/nvim/notes.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.
@@ -102,7 +103,8 @@ check("fill: a note with text is left alone", buffer(), { "# Old", "" })
 vim.cmd.edit(vault .. "/../outside.md")
 notes.fill(0)
 check("fill: nothing outside the vault", buffer(), { "" })
-local tomorrow = os.date("%Y-%m-%d", os.time({ year = os.date("%Y"), month = os.date("%m"), day = os.date("%d") + 1, hour = 12 }))
+local date = os.date("*t") --[[@as osdate]]
+local tomorrow = os.date("%Y-%m-%d", os.time({ year = date.year, month = date.month, day = date.day + 1, hour = 12 })) --[[@as string]]
 write("daily/" .. tomorrow .. ".md", {})
 answer = "tomorrow 14:00 meeting"
 notes.plan()
@@ -163,7 +165,7 @@ check("rename: links follow", file("Links.md"), { "[[Beta]]" })
 -- Listing ideas
 write("Big.md", { "---", "tags: [idea]", "---", "" })
 write("Small.md", { "- 10:00 thing #idea", "- #ideas", "[[x#idea]]" })
-local listed
+local listed ---@type string[]
 package.loaded["telescope.config"] = { values = { generic_sorter = function() end, grep_previewer = function() end } }
 package.loaded["telescope.finders"] = { new_table = function(o) return o end }
 local picked, attach
@@ -190,11 +192,17 @@ notes.tags()
 local function has(display)
 	return vim.tbl_contains(listed, display)
 end
+local function lists(pattern)
+	for _, line in ipairs(listed) do
+		if line:match(pattern) then
+			return true
+		end
+	end
+	return false
+end
 check("tags: counted with nested ones, most used first", listed[1], "#idea  4")
 check("tags: nested tag on its own", has("#idea/app  1"), true)
-check("tags: code, links and numbers are not tags", vim.iter(listed):any(function(l)
-	return l:match("#no") ~= nil or l:match("#1") ~= nil
-end), false)
+check("tags: code, links and numbers are not tags", lists("#no") or lists("#1"), false)
 package.loaded["telescope.actions.state"] = {
 	get_selected_entry = function()
 		return { value = { name = "idea/app" } }
@@ -242,9 +250,9 @@ write("Work.md", { "- [ ] late @2020-01-01", "- [x] past @2020-01-01", "- [ ] on
 notes.agenda()
 check("agenda: overdue first, done left out", listed[1], "2020-01-01 Wed  OVERDUE  late")
 check("agenda: deadlines next to plans", {
-	vim.iter(listed):any(function(l) return l:match("^" .. vim.pesc(tomorrow) .. " %a+  due  rent for @Sam$") ~= nil end),
-	vim.iter(listed):any(function(l) return l:match("^" .. vim.pesc(tomorrow) .. " %a+  14:00 meeting$") ~= nil end),
-	vim.iter(listed):any(function(l) return l:match("past") ~= nil end),
+	lists("^" .. vim.pesc(tomorrow) .. " %a+  due  rent for @Sam$"),
+	lists("^" .. vim.pesc(tomorrow) .. " %a+  14:00 meeting$"),
+	lists("past"),
 }, { true, true, false })
 vim.cmd.edit(vault .. "/Work.md")
 vim.api.nvim_win_set_cursor(0, { 3, 0 })

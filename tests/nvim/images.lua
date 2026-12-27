@@ -1,5 +1,6 @@
 -- Remote images are never downloaded (lua/distky/images.lua), against the real snacks.nvim.
 -- Run from the repo root:  nvim --headless -l tests/nvim/images.lua
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.

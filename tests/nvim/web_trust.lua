@@ -1,6 +1,7 @@
 -- Whether an untrusted web project's own code runs (lua/distky/languages/web/trust.lua).
 -- Run from the repo root:  nvim --headless -l tests/nvim/web_trust.lua
 -- Projects carry fake tools that record that they ran.
+---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
 -- or require() finds the deployed ~/.config/nvim copy instead.
@@ -9,7 +10,7 @@ package.path = repo .. "/dot_config/nvim/lua/?.lua;" .. repo .. "/dot_config/nvi
 
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
-tmp = vim.uv.fs_realpath(tmp)
+tmp = assert(vim.uv.fs_realpath(tmp))
 local plugins = vim.fn.stdpath("data") .. "/lazy/"
 
 local failures, passed = 0, 0
@@ -34,11 +35,11 @@ end
 vim.env.XDG_STATE_HOME = tmp .. "/state"
 vim.fn.mkdir(vim.fn.stdpath("state"), "p")
 assert(vim.startswith(vim.fn.stdpath("state"), tmp))
-local asked, reply = {}, nil
+local asked, pending = {}, nil
 vim.ui.select = function(choices, opts, cb)
 	table.insert(asked, opts.prompt:match("([^/ …]+)%?$"))
-	reply = function(text)
-		reply = nil
+	pending = function(text)
+		pending = nil
 		for _, choice in ipairs(choices) do
 			if choice.text == text then
 				return cb(choice)
@@ -58,8 +59,11 @@ end
 vim.notify = function() end
 local function wait_for_question()
 	return vim.wait(300, function()
-		return reply ~= nil
+		return pending ~= nil
 	end, 5)
+end
+local function reply(text)
+	assert(pending, "no question to answer")(text)
 end
 local function recorded(name)
 	local file = io.open(vim.fn.stdpath("state") .. "/trust")
@@ -190,12 +194,12 @@ if vim.uv.fs_stat(plugins .. "nvim-lspconfig") then
 			reply(choice)
 			vim.wait(50)
 		end
-		local file = buf(name .. "/src/App.svelte")
+		local app = buf(name .. "/src/App.svelte")
 		local roots, commands = {}, {}
 		local rpc_start = vim.lsp.rpc.start
 		for _, server in ipairs({ "svelte", "tsc", "oxlint", "eslint", "tailwindcss" }) do
 			local config = web.servers[server]
-			config.root_dir(file, function(root)
+			config.root_dir(app, function(root)
 				roots[server] = root
 			end)
 			if roots[server] and config.cmd then
@@ -214,7 +218,7 @@ if vim.uv.fs_stat(plugins .. "nvim-lspconfig") then
 			started = started,
 			commands = commands,
 			svelte = params.initializationOptions.isTrusted,
-			formatters = web.formatters.svelte(file),
+			formatters = web.formatters.svelte(app),
 			ran = vim.uv.fs_stat(tmp .. "/" .. name .. "/ran") ~= nil,
 		}
 	end

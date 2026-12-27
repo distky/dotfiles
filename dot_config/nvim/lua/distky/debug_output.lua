@@ -114,6 +114,7 @@ function M.setup()
 	-- nvim-dap clears the REPL whenever a session starts, even a js-debug child
 	-- of the program on show. Only the `.clear` command should do that.
 	clear = repl().clear
+	---@diagnostic disable-next-line: duplicate-set-field -- replaced on purpose
 	repl().clear = function() end
 	repl().commands.clear = {}
 	repl().commands.custom_commands[".clear"] = function()

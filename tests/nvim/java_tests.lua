@@ -71,23 +71,22 @@ local ws = { folders = { top } }
 local test = { class = "a.CartTest", method = "adds" }
 
 project({ "mvnw", "shop/cart/pom.xml" })
-local argv, cwd, port = tests.command(ws, top, test, 20001)
+local argv, cwd, port = assert(tests.command(ws, top, test, 20001))
 check("maven", { argv[2], argv[3], argv[4], #argv, cwd }, { "mvnw", "test", "-Dtest=a.CartTest#adds", 5, top })
 check("maven waits on the given port", { argv[5]:match(":(%d+)$"), port }, { "20001", 20001 })
-argv, cwd = tests.command(ws, top .. "/shop/cart", test, 20001)
+argv, cwd = assert(tests.command(ws, top .. "/shop/cart", test, 20001))
 check("maven module", { argv[6], argv[7], argv[8], cwd }, { "-pl", "shop/cart", "-am", top })
 project({ "gradlew", "shop/cart/build.gradle" })
-argv, cwd, port = tests.command(ws, top .. "/shop/cart", test, 20001)
+argv, cwd, port = assert(tests.command(ws, top .. "/shop/cart", test, 20001))
 check("gradle module, on Gradle's own port", { argv, cwd, port }, {
 	{ "sh", "gradlew", ":shop:cart:cleanTest", ":shop:cart:test", "--tests", "a.CartTest.adds", "--debug-jvm" },
 	top,
 	5005,
 })
-argv = tests.command({ folders = { top }, offline = true }, top .. "/shop/cart", test, 20001)
+argv = assert(tests.command({ folders = { top }, offline = true }, top .. "/shop/cart", test, 20001))
 check("gradle offline", argv[#argv], "--offline")
 project({ "pom.xml" })
-argv = tests.command(ws, top, test, 20001)
-check("no wrapper", argv, nil)
+check("no wrapper", (tests.command(ws, top, test, 20001)), nil)
 vim.fn.delete(top, "rf")
 
 print(string.format("%d passed, %d failed", passed, failures))

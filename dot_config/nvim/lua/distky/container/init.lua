@@ -15,6 +15,8 @@
 -- folders, including .git/config and .git/hooks, which the host's git obeys.
 local workspaces = require("distky.container.workspaces")
 local server = require("distky.container.server")
+local idle = require("distky.lsp_idle")
+local terminal = require("distky.container.terminal")
 
 local MEMORY = "6g"
 
@@ -28,7 +30,8 @@ M.workspace = workspaces.resolve
 
 local waiting = {} -- workspace id -> callbacks of a start in progress
 local skipped = {} -- workspace id -> true when the question was dismissed
-local ready = {} -- workspace id -> true once started by this Neovim
+local ready = {} -- workspace id -> the workspace, once started by this Neovim
+local resting = {} -- workspace id -> the workspace, while given up by a detached session
 
 local function notify(message, level)
 	vim.notify(message, level or vim.log.levels.INFO, { title = "Java container" })
@@ -49,7 +52,7 @@ local function await(fn, ...)
 		yielded = true
 		coroutine.yield()
 	end
-	return vim.F.unpack_len(result)
+	return vim.F.unpack_len(assert(result))
 end
 
 -- Leases: one file per Neovim using a container, named after its process id, so
@@ -182,7 +185,7 @@ function M.start(ws, cb)
 			ok, err = false, ok
 		end
 		if ok then
-			ready[ws.id] = true
+			ready[ws.id], resting[ws.id] = ws, nil
 		elseif not ready[ws.id] then -- a failed recheck keeps the lease on a running container
 			release(ws.id)
 		end
@@ -252,6 +255,49 @@ function M.release_all()
 	end
 end
 
+-- Whether something of this Neovim still works in the container: a debug session,
+-- or a command in a terminal, such as a running app.
+local function in_use(ws)
+	for _, client in ipairs(server.clients(ws)) do
+		if idle.held(client) then
+			return true
+		end
+	end
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.b[buf].distky_container == ws.id and vim.fn.jobwait({ vim.bo[buf].channel }, 0)[1] == -1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- Nobody has been attached to this live session for a while: give up its
+-- containers. Coming back reconnects their files, which starts them again.
+function M.rest()
+	for id, ws in pairs(ready) do
+		if not waiting[id] and not in_use(ws) then
+			server.detach(ws)
+			release(id)
+			resting[id] = ws
+			if not used_by_others(id) then
+				M.runtime.stop(id, function(ok, err)
+					if not ok then
+						notify(err, vim.log.levels.ERROR)
+					end
+				end)
+			end
+		end
+	end
+end
+
+function M.resume()
+	local again = resting
+	resting = {}
+	for _, ws in pairs(again) do
+		server.attach(ws)
+	end
+end
+
 local function report(done)
 	return function(ok, err)
 		if ok then
@@ -274,22 +320,34 @@ function M.project_dir(ws, path)
 	return ws.root
 end
 
-local function in_terminal(ws, path, argv)
+-- Start the container, then call open(command) with the host command for argv.
+local function in_container(ws, path, argv, open)
 	M.start(ws, function(ok, err)
 		if not ok then
 			return notify(err, vim.log.levels.ERROR)
 		end
-		vim.cmd("botright 15new")
-		vim.fn.jobstart(M.command(ws, argv, { cwd = M.project_dir(ws, path), tty = true }), { term = true })
-		vim.cmd.startinsert()
+		open(M.command(ws, argv, { cwd = M.project_dir(ws, path), tty = true }))
 	end)
+end
+
+local function toggle_shell(ws, path)
+	if not terminal.toggle_shell(ws) then
+		in_container(ws, path, { "bash" }, function(command)
+			terminal.open_shell(ws, command)
+		end)
+	end
+end
+
+-- The workspace of an open panel. Something else can have forgotten it meanwhile.
+local function panel_workspace(root)
+	return assert(M.workspace(root), root .. " is no longer a workspace")
 end
 
 local RESTART_HINT = "; :Container restart applies it"
 
 -- What the panel shows about a workspace's container.
 local function snapshot(root, cb)
-	local ws = M.workspace(root)
+	local ws = panel_workspace(root)
 	M.runtime.details(ws.id, function(ok, details)
 		cb({
 			id = ws.id,
@@ -321,7 +379,7 @@ local function open_panel(opened, path)
 		s = {
 			busy = "working…",
 			run = function(done)
-				local ws = M.workspace(root)
+				local ws = panel_workspace(root)
 				M.runtime.inspect(ws.id, function(ok, current)
 					if ok and current and current.running then
 						M.stop(ws, finish(ws.name .. "'s container is stopped", done))
@@ -334,21 +392,21 @@ local function open_panel(opened, path)
 		r = {
 			busy = "restarting…",
 			run = function(done)
-				local ws = M.workspace(root)
+				local ws = panel_workspace(root)
 				restart(ws, finish(ws.name .. "'s container restarted", done))
 			end,
 		},
 		t = {
 			run = function(_, close)
 				close()
-				in_terminal(M.workspace(root), path, { "bash" })
+				toggle_shell(panel_workspace(root), path)
 			end,
 		},
 		p = {
 			run = function(done)
 				vim.ui.input({ prompt = "Publish or unpublish port (8080 or 9090:8080): " }, function(text)
 					if text and text ~= "" then
-						local changed, err = workspaces.toggle_port(M.workspace(root), text)
+						local changed, err = workspaces.toggle_port(panel_workspace(root), text)
 						if not changed then
 							notify(err, vim.log.levels.ERROR)
 						end
@@ -359,13 +417,13 @@ local function open_panel(opened, path)
 		},
 		n = {
 			run = function(done)
-				workspaces.toggle_offline(M.workspace(root))
+				workspaces.toggle_offline(panel_workspace(root))
 				done()
 			end,
 		},
 		o = {
 			run = function()
-				local ws = M.workspace(root)
+				local ws = panel_workspace(root)
 				if ws.offline then
 					return notify("Offline: no port is published; n turns the network on", vim.log.levels.WARN)
 				end
@@ -442,13 +500,15 @@ local commands = {
 		restart(ws, report(ws.name .. "'s container restarted"))
 	end,
 	shell = function(ws, path)
-		in_terminal(ws, path, { "bash" })
+		toggle_shell(ws, path)
 	end,
 	run = function(ws, path, args)
 		if #args == 0 then
 			return notify("Usage: :Container run <command>", vim.log.levels.ERROR)
 		end
-		in_terminal(ws, path, args)
+		in_container(ws, path, args, function(command)
+			terminal.run(ws, table.concat(args, " "), command)
+		end)
 	end,
 	status = function(ws, path)
 		open_panel(ws, path)
@@ -503,8 +563,10 @@ function M.setup()
 	})
 
 	vim.api.nvim_create_autocmd("VimLeavePre", { group = group, callback = M.release_all })
+	idle.while_detached(M.rest, M.resume)
 
 	vim.keymap.set("n", "<leader>cp", "<cmd>Container<CR>", { desc = "Container panel" })
+	vim.keymap.set("n", "<leader>ct", "<cmd>Container shell<CR>", { desc = "Container terminal: open, focus or hide" })
 	vim.api.nvim_create_user_command("Container", function(opts)
 		local args = vim.list_slice(opts.fargs, 2)
 		local name = opts.fargs[1] or "status"
@@ -513,7 +575,7 @@ function M.setup()
 		end
 		local path = vim.api.nvim_buf_get_name(0)
 		if vim.bo.buftype ~= "" or path == "" then
-			path = vim.fn.getcwd()
+			path = vim.b.distky_container_root or vim.fn.getcwd() -- a container's terminal knows its own
 		end
 		local ws = M.workspace(path)
 		if name == "add" then

@@ -12,7 +12,7 @@ local toolchain = require("distky.languages.web.toolchain")
 -- Resolve symlinks (macOS /var -> /private/var) the way buffer names are.
 local tmp = vim.fn.tempname()
 vim.fn.mkdir(tmp, "p")
-tmp = vim.uv.fs_realpath(tmp)
+tmp = assert(vim.uv.fs_realpath(tmp))
 local failures, passed = 0, 0
 
 local function write(rel, content)

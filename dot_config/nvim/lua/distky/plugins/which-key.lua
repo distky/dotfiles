@@ -6,6 +6,6 @@ return {
     vim.o.timeoutlen = 500
   end,
   opts = {
-    spec = { { "<leader>z", group = "notes" }, { "<leader>u", group = "ui / toggles" } },
+    spec = { { "<leader>z", group = "notes" }, { "<leader>u", group = "ui / toggles" }, { "<leader>w", group = "sessions" } },
   },
 }

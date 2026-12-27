@@ -1,0 +1,28 @@
+# Rendered themes: git sees them in the committed palette, whichever is in use.
+# `just test-themes` checks this list; themes/switch.py sets up the filter.
+/PALETTE.md filter=palette
+/dot_config/ghostty/themes/palette-dark filter=palette
+/dot_config/ghostty/themes/palette-light filter=palette
+/dot_config/ghostty/config filter=palette
+/dot_config/kitty/palette-dark.conf filter=palette
+/dot_config/kitty/dark-theme.auto.conf filter=palette
+/dot_config/kitty/light-theme.auto.conf filter=palette
+/dot_config/palette/palette-dark.palette filter=palette
+/dot_config/palette/palette-light.palette filter=palette
+/dot_config/bat/themes/palette-dark.tmTheme filter=palette
+/dot_config/bat/themes/palette-light.tmTheme filter=palette
+/dot_config/btop/themes/palette-dark.theme filter=palette
+/dot_config/btop/themes/palette-light.theme filter=palette
+/dot_config/yazi/flavors/palette-dark.yazi/flavor.toml filter=palette
+/dot_config/yazi/flavors/palette-light.yazi/flavor.toml filter=palette
+/dot_config/zellij/themes/palette-dark.kdl filter=palette
+/dot_config/zellij/themes/palette-light.kdl filter=palette
+/dot_config/zed/themes/palette.json filter=palette
+/dot_config/herdr/config.toml filter=palette
+/dot_config/lazygit/config.yml filter=palette
+/dot_config/tmux/palette-dark.conf filter=palette
+/dot_config/tmux/palette-light.conf filter=palette
+/dot_config/nvim/lua/distky/palette.lua filter=palette
+/dot_claude/themes/palette-dark.json filter=palette
+/dot_claude/themes/palette-light.json filter=palette
+/dot_claude/themes/palette-auto.json filter=palette

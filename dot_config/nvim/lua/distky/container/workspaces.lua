@@ -101,7 +101,8 @@ local HOME_SHARED = { "Desktop", "Documents", "Downloads", "Movies", "Music", "P
 
 -- Why `dir` must not be mounted into a container, or nil when it may be.
 local function refusal(dir)
-	local home = vim.uv.fs_realpath(vim.uv.os_homedir()) or vim.uv.os_homedir()
+	local home = assert(vim.uv.os_homedir())
+	home = vim.uv.fs_realpath(home) or home
 	local real_dir = dir:gsub("^/private/", "/") -- where macOS keeps /etc and /var
 	if dir == "/" or contains(dir, home) then
 		return "it would expose your home folder"

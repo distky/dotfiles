@@ -95,7 +95,7 @@ local function main()
 	vim.wait(2 * MINUTE, function()
 		local result = spring.attached_buffers[config]
 			and request(spring, "textDocument/completion", {
-				textDocument = { uri = vim.uri_from_bufnr(config) },
+				textDocument = { uri = vim.uri.from_buf(config) },
 				position = { line = 0, character = 9 },
 			}, config)
 		for _, found in ipairs(result and (result.items or result) or {}) do

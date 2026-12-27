@@ -1,6 +1,6 @@
 vim.cmd("let g:netrw_liststyle = 3")
 
-local opt = vim.opt
+local opt = vim.o
 
 -- line numbers
 opt.relativenumber = true -- show relative line numbers
@@ -37,7 +37,7 @@ opt.signcolumn = "yes" -- show sign column so that text doesn't shift
 opt.backspace = "indent,eol,start" -- allow backspace on indent, end of line or insert mode start position
 
 -- clipboard
-opt.clipboard:append("unnamedplus") -- use system clipboard as default register
+vim.opt.clipboard:append("unnamedplus") -- use system clipboard as default register
 
 -- split windows
 opt.splitright = true -- split vertical window to the right

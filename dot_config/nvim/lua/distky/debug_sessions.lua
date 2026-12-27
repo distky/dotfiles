@@ -312,6 +312,7 @@ function M.setup()
 	-- When a program ends, nvim-dap falls back to any root session. For js-debug
 	-- that is a parent with nothing to show, so fall back to a program's own one.
 	local set_session = dap().set_session
+	---@diagnostic disable-next-line: duplicate-set-field -- wrapped on purpose
 	dap().set_session = function(session)
 		local program = not session and M.programs()[1]
 		set_session(program and program.session or session)

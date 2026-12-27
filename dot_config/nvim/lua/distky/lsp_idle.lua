@@ -5,6 +5,7 @@ local M = {}
 local IDLE_STOP_MS = 5 * 60 * 1000
 
 local holds = {}
+local left, returned = {}, {}
 
 -- Keep servers running while `fn(client)` returns true, for work that needs a
 -- server but shows none of its buffers, such as a debug session.
@@ -12,31 +13,44 @@ function M.hold(fn)
 	table.insert(holds, fn)
 end
 
-local function held(client)
+function M.held(client)
 	return vim.iter(holds):any(function(fn)
 		return fn(client)
 	end)
+end
+
+-- For what else can rest while nobody looks at a live session: `on_left` runs once
+-- it has been detached for as long as an idle server gets, and again after each
+-- such stretch, since something may have been held; `on_return` when you are back.
+function M.while_detached(on_left, on_return)
+	table.insert(left, on_left)
+	table.insert(returned, on_return)
 end
 
 -- Attach a buffer's enabled servers again. vim.lsp.enable() attaches on
 -- FileType; this reruns only its autocmd.
 function M.reattach(buf)
 	vim.api.nvim_buf_call(buf, function()
-		pcall(vim.cmd, "doautocmd <nomodeline> nvim.lsp.enable FileType")
+		pcall(vim.api.nvim_exec2, "doautocmd <nomodeline> nvim.lsp.enable FileType", {})
 	end)
 end
 
 -- Stop a language server once none of its buffers has been in a window (of any
--- tab) for IDLE_STOP_MS. A visible buffer keeps its servers running however long
--- the editor sits untouched. Hidden buffers stay open, and showing one again
+-- tab) for IDLE_STOP_MS; in a detached live session none counts as visible. A
+-- visible buffer keeps its servers running however long the editor sits
+-- untouched. Hidden buffers stay open, and showing one again, or attaching again,
 -- starts the servers that were stopped for it. A server something holds (see
 -- M.hold) is kept, and checked again after another IDLE_STOP_MS.
 function M.setup(idle_stop_ms)
 	idle_stop_ms = idle_stop_ms or IDLE_STOP_MS
+	local live_sessions = require("distky.live_sessions")
 	local timers = {} -- client id -> pending stop
 	local stopped = {} -- buffer -> true when it lost a server to the idle stop
 
 	local function visible(client)
+		if live_sessions.detached() then
+			return false
+		end
 		for buf in pairs(client.attached_buffers) do
 			if #vim.fn.win_findbuf(buf) > 0 then
 				return true
@@ -68,7 +82,7 @@ function M.setup(idle_stop_ms)
 		if not client or visible(client) then
 			return
 		end
-		if held(client) then
+		if M.held(client) then
 			return arm(id)
 		end
 		for buf in pairs(client.attached_buffers) do
@@ -96,18 +110,64 @@ function M.setup(idle_stop_ms)
 			refresh()
 		end,
 	})
+	local function restart(buf)
+		if not stopped[buf] then
+			return
+		end
+		stopped[buf] = nil
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_loaded(buf) then
+				M.reattach(buf)
+			end
+		end)
+	end
 	vim.api.nvim_create_autocmd("BufWinEnter", {
 		group = group,
 		callback = function(ev)
-			if not stopped[ev.buf] then
-				return
-			end
-			stopped[ev.buf] = nil
-			vim.schedule(function()
-				if vim.api.nvim_buf_is_loaded(ev.buf) then
-					M.reattach(ev.buf)
+			restart(ev.buf)
+		end,
+	})
+
+	-- A live session that nobody is attached to.
+	local rest -- pending on_left calls
+	local function arm_rest()
+		-- a little later than the servers, so that those have had time to stop
+		rest = vim.defer_fn(function()
+			rest = nil
+			if live_sessions.detached() then
+				for _, fn in ipairs(left) do
+					fn()
 				end
-			end)
+				arm_rest()
+			end
+		end, idle_stop_ms + math.min(idle_stop_ms, 2000))
+	end
+	vim.api.nvim_create_autocmd("UILeave", {
+		group = group,
+		callback = vim.schedule_wrap(function()
+			if live_sessions.detached() then
+				refresh()
+				if not rest then
+					arm_rest()
+				end
+			end
+		end),
+	})
+	vim.api.nvim_create_autocmd("UIEnter", {
+		group = group,
+		callback = function()
+			if rest then
+				rest:stop()
+				rest:close()
+				rest = nil
+			end
+			refresh()
+			for _, win in ipairs(vim.api.nvim_list_wins()) do
+				restart(vim.api.nvim_win_get_buf(win))
+			end
+			for _, fn in ipairs(returned) do
+				fn()
+			end
 		end,
 	})
 	vim.api.nvim_create_autocmd("BufWipeout", {

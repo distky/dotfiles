@@ -54,6 +54,7 @@ local function enrich(config, on_config)
 		return
 	end
 	-- Launched before jdtls has compiled everything, the app dies at once.
+	---@diagnostic disable-next-line: param-type-mismatch -- jdtls's own request, which takes a boolean
 	client:request("java/buildWorkspace", false, function(err, status)
 		if err or status ~= BUILD_SUCCEEDED then
 			notify("The workspace has compile errors; starting anyway", vim.log.levels.WARN)
@@ -89,12 +90,14 @@ local function listen()
 	-- command it asks for on the host. It never needs to: the app is in the container.
 	listeners.on_session["distky.java"] = function(_, session)
 		if session and session.config.type == "java" then
-			for command in pairs(session.handlers.reverse_requests) do
-				session.handlers.reverse_requests[command] = M.refuse
+			---@diagnostic disable-next-line: invisible -- nvim-dap has no public way to refuse them
+			local reverse_requests = session.handlers.reverse_requests --[[@as table<string, function>]]
+			for command in pairs(reverse_requests) do
+				reverse_requests[command] = M.refuse
 			end
 		end
 	end
-	local before = listeners.before
+	local before = listeners.before --[[@as table<string, table<string, function>>]]
 	before.event_processid["distky.java"] = function() end
 	before.event_telemetry["distky.java"] = function() end
 	before.event_hotcodereplace["distky.java"] = function(session, body)
@@ -139,7 +142,7 @@ M.adapters = { java = adapter }
 -- started with JDWP on JDWP_PORT.
 function M.configurations(bufnr)
 	local client, ws = jdtls.find(bufnr)
-	if not client then
+	if not client or not ws then
 		return {}
 	end
 	local project = container.project_dir(ws, vim.api.nvim_buf_get_name(bufnr))

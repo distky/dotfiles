@@ -4,6 +4,8 @@
     python3 themes/render.py           write the rendered themes
     python3 themes/render.py --check   fail if anything is stale or a template
                                        hard-codes a color
+    python3 themes/render.py --list    name every rendered file
+    python3 themes/render.py --clean PATH   git's filter; see "git" below
 
 Templates live in themes/templates/. A template is the tool's own config file
 with each color replaced by an expression in double braces:
@@ -15,20 +17,25 @@ with each color replaced by an expression in double braces:
     {{name}}                         the palette's own name for the appearance
     {{appearance}} {{slug}} {{label}}   dark, palette-dark, Palette Dark
 
-Only palette.toml knows which palette this is. Rendered files, and the configs
-that load them, are named by slug or label, so replacing palette.toml and
-rendering again is all it takes to change palettes.
+Two links say which palette this is: palette.toml, the committed one, and
+current.toml, the one in use on this machine, which git ignores and which may be
+missing. Rendered files, and the configs that load them, are named by slug or
+label, so moving a link and rendering again is all it takes to change palettes.
 
 Rendered files are committed as plain chezmoi `dot_*` files, so chezmoi still
-copies everything verbatim.
+copies everything verbatim. On disk they have the palette in use; the git filter
+gives git the committed palette's version instead.
 """
 
 from __future__ import annotations
 
 import ast
 import colorsys
+import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -41,6 +48,8 @@ except ModuleNotFoundError:  # Python < 3.11 (stock macOS python3 is 3.9)
 THEMES = Path(__file__).resolve().parent
 REPO = THEMES.parent
 TEMPLATES = THEMES / "templates"
+COMMITTED = THEMES / "palette.toml"
+CURRENT = THEMES / "current.toml"
 
 DARK, LIGHT = "dark", "light"
 
@@ -92,8 +101,12 @@ def parse_toml(text: str) -> dict[str, dict[str, str]]:
     return tables
 
 
-def load_palette() -> dict[str, dict[str, object]]:
-    raw = parse_toml((THEMES / "palette.toml").read_text())
+def in_use() -> Path:
+    return CURRENT if CURRENT.exists() else COMMITTED
+
+
+def load_palette(path: Path) -> dict[str, dict[str, object]]:
+    raw = parse_toml(path.read_text())
     palette = {}
     if set(raw) != {DARK, LIGHT}:
         raise TemplateError(f"palette.toml: expected [{DARK}] and [{LIGHT}], found {sorted(raw)}")
@@ -242,14 +255,16 @@ class Block:
     end: str = "# END_RENDERED_THEME"
 
     def render(self, palette) -> dict[str, str]:
-        text = (REPO / self.output).read_text()
+        return {self.output: self.fill((REPO / self.output).read_text(), palette)}
+
+    def fill(self, text: str, palette) -> str:
         pattern = re.compile(
             rf"(^{re.escape(self.begin)}\n).*?(^{re.escape(self.end)}$)", re.S | re.M
         )
         if not pattern.search(text):
             raise TemplateError(f"{self.output}: missing marker lines {self.begin!r} / {self.end!r}")
         items = join_items(self.item, palette, self.sep, self.order)
-        return {self.output: pattern.sub(lambda m: m.group(1) + items + m.group(2), text)}
+        return pattern.sub(lambda m: m.group(1) + items + m.group(2), text)
 
 
 @dataclass
@@ -259,7 +274,8 @@ class ClaudeAuto:
     A Claude theme holds one set of colors, so this one names terminal palette
     slots instead: the terminal swaps what they hold when the appearance changes.
     Each color of `template` becomes the slot that holds it in both appearances;
-    ghostty's and kitty's templates must define the same slots.
+    ghostty's and kitty's templates must define the same slots. A color written as
+    rgb(r,g,b) stays as it is: Claude's logo keeps its own color in any palette.
     """
 
     template: str
@@ -273,6 +289,9 @@ class ClaudeAuto:
         dark, light = (json.loads(render_template(self.template, palette[slug])) for slug in (DARK, LIGHT))
         overrides = {}
         for token, color in dark["overrides"].items():
+            if color.startswith("rgb("):
+                overrides[token] = color
+                continue
             pair = (color.lower(), light["overrides"][token].lower())
             if pair not in slots:
                 raise TemplateError(
@@ -329,11 +348,8 @@ TARGETS = [
 ]
 
 
-# --- main -----------------------------------------------------------------
-
-
 def render_all() -> dict[str, str]:
-    palette = load_palette()
+    palette = load_palette(in_use())
     files: dict[str, str] = {}
     for target in TARGETS:
         for path, text in target.render(palette).items():
@@ -341,6 +357,79 @@ def render_all() -> dict[str, str]:
                 raise TemplateError(f"{path} is rendered by two targets")
             files[path] = text
     return files
+
+
+# --- git ------------------------------------------------------------------
+
+FILTER = {
+    "clean": "python3 themes/render.py --clean %f",
+    "smudge": "cat",  # git wants both commands when the filter is required
+    "required": "true",
+}
+
+
+def install_filter() -> None:
+    """Let git see the rendered themes in the committed palette (.gitattributes).
+
+    Git keeps filters in each clone's own config. A clone without it works too,
+    as long as it uses the committed palette.
+    """
+    if not (REPO / ".git").exists():
+        return
+    for key, value in FILTER.items():
+        subprocess.run(["git", "config", f"filter.palette.{key}", value], cwd=REPO, check=True)
+
+
+def clean(rel: str, text: str) -> str:
+    """What git stores for a rendered file: `text` with the committed palette."""
+    palette = load_palette(COMMITTED)
+    for target in TARGETS:
+        if isinstance(target, Block):
+            if target.output == rel:
+                return target.fill(text, palette)
+        elif rel in (files := target.render(palette)):
+            return files[rel]
+    raise TemplateError(f"{rel} is filtered in .gitattributes, but nothing renders it")
+
+
+def attribute_problems(files) -> list[str]:
+    path = REPO / ".gitattributes"
+    lines = path.read_text().splitlines() if path.exists() else []
+    listed = {line.split()[0].lstrip("/") for line in lines if line.endswith(" filter=palette")}
+    return [f".gitattributes: add the line '/{rel} filter=palette'" for rel in files if rel not in listed] + [
+        f".gitattributes: {rel} isn't rendered; remove its line" for rel in sorted(listed - set(files))
+    ]
+
+
+def refresh_index(files) -> None:
+    """Let git record the new timestamps and sizes, or every `git status` that
+    can't save them (a shell prompt's) runs the filter on each file again.
+
+    `git update-index --refresh` isn't enough: it takes a file whose size changed,
+    as in another palette, for an edit. Adding a file stages nothing as long as
+    git already holds what the filter makes of it, so only those are added.
+    """
+    if not (REPO / ".git").exists() or attribute_problems(files):
+        return
+    try:
+        listed = subprocess.run(["git", "ls-files", "-s", "-z", "--", *files], cwd=REPO, stdout=subprocess.PIPE, text=True).stdout
+        same = []
+        for entry in filter(None, listed.split("\0")):
+            info, rel = entry.split("\t", 1)
+            _, blob, stage = info.split()
+            data = clean(rel, (REPO / rel).read_text()).encode()
+            if stage == "0" and blob == hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest():
+                same.append(rel)
+        if same:
+            # The filter is named here because this clone may not have it installed.
+            config = [arg for key, value in FILTER.items() for arg in ("-c", f"filter.palette.{key}={value}")]
+            # Fails when another git holds the index; the next render tries again.
+            subprocess.run(["git", *config, "add", "--", *same], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except FileNotFoundError:  # no git
+        pass
+
+
+# --- main -----------------------------------------------------------------
 
 
 def literal_colors() -> list[str]:
@@ -357,6 +446,21 @@ def literal_colors() -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["--clean"]:
+        try:
+            text = clean(argv[1], sys.stdin.buffer.read().decode())
+        except TemplateError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        try:
+            sys.stdout.buffer.write(text.encode())
+            sys.stdout.flush()
+        except BrokenPipeError:
+            # git was stopped, as a prompt does when `git status` takes too long.
+            # Python flushes again on exit, so give it somewhere to write.
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            return 1
+        return 0
     check = "--check" in argv
     try:
         files = render_all()
@@ -364,16 +468,26 @@ def main(argv: list[str]) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
 
-    problems = literal_colors()
+    if "--list" in argv:
+        print("\n".join(files))
+        return 0
+
+    problems = literal_colors() + attribute_problems(files)
     changed = []
     for rel, text in files.items():
         path = REPO / rel
         if path.exists() and path.read_text() == text:
+            if not check:
+                # The committed palette's version may have changed even so; a new
+                # timestamp makes git look again.
+                path.touch()
             continue
         changed.append(rel)
         if not check:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
+    if not check:
+        refresh_index(files)
 
     for p in problems:
         print(f"error: {p}", file=sys.stderr)

@@ -5,9 +5,11 @@
     python3 themes/switch.py NAME     switch to it directly
     python3 themes/switch.py --list   name them; * is the one in use
 
-A palette is one file in themes/palettes/, and themes/palette.toml is a link to
-the one in use. Switching moves that link, renders the themes, applies only
-those files with chezmoi and reloads the running tools that can be told to.
+A palette is one file in themes/palettes/, and themes/current.toml is a link to
+the one in use on this machine. Switching moves that link, renders the themes,
+applies only those files with chezmoi and reloads the running tools that can be
+told to. Git ignores the link and, through a filter, sees the rendered themes in
+the committed palette (themes/palette.toml), so a switch changes nothing there.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ sys.dont_write_bytecode = True
 import render  # noqa: E402
 
 REPO = render.REPO
-CURRENT = render.THEMES / "palette.toml"
+CURRENT = render.CURRENT
 # public/ exists only in the private repo.
 FOLDERS = (render.THEMES / "palettes", REPO / "public" / "paid")
 ACCENTS = ("red", "orange", "yellow", "green", "cyan", "purple", "pink", "comment")
@@ -37,9 +39,10 @@ def palettes() -> dict[str, Path]:
 
 
 def in_use() -> str | None:
-    if not CURRENT.exists():
+    used = render.in_use()
+    if not used.exists():
         return None
-    return next((name for name, path in palettes().items() if path.samefile(CURRENT)), None)
+    return next((name for name, path in palettes().items() if path.samefile(used)), None)
 
 
 # --- picker ---------------------------------------------------------------
@@ -91,7 +94,7 @@ def pick() -> str | None:
 
 
 def link(path: Path) -> None:
-    new = CURRENT.with_name("palette.toml.new")
+    new = CURRENT.with_name("current.toml.new")
     new.unlink(missing_ok=True)
     new.symlink_to(os.path.relpath(path, CURRENT.parent))
     new.replace(CURRENT)
@@ -102,12 +105,15 @@ def switch(name: str) -> None:
     if name not in found:
         raise SwitchError(f"no palette {name!r}; there are: {', '.join(found)}")
     if CURRENT.exists() and not CURRENT.is_symlink():
-        raise SwitchError("themes/palette.toml is a file, not a link; move it to themes/palettes/ first so it isn't lost")
+        raise SwitchError("themes/current.toml is a file, not a link; move it to themes/palettes/ first so it isn't lost")
     before = CURRENT.resolve() if CURRENT.exists() else None
     link(found[name])
+    render.install_filter()
     if render.main([]):
         if before:
             link(before)
+        else:
+            CURRENT.unlink()
         raise SwitchError(f"{name} doesn't render, so nothing was switched")
 
 

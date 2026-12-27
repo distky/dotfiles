@@ -43,7 +43,7 @@ function M.rows(kind, symbols, ws)
 	for _, symbol in ipairs(symbols) do
 		if vim.startswith(symbol.name, spec.query) then
 			local start = symbol.location.range.start
-			local filename = vim.uri_to_fname(symbol.location.uri)
+			local filename = vim.uri.to_fname(symbol.location.uri)
 			local project = vim.fs.basename(container.project_dir(ws, filename))
 			projects[project] = true
 			table.insert(rows, {

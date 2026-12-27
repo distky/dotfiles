@@ -23,8 +23,10 @@ return {
 			dashboard.button("SPC ee", "  > Toggle file explorer", "<cmd>NvimTreeToggle<CR>"),
 			dashboard.button("SPC ff", "󰱼 > Find File", "<cmd>Telescope find_files<CR>"),
 			dashboard.button("SPC fs", "  > Find Word", "<cmd>Telescope live_grep<CR>"),
-			dashboard.button("SPC wr", "󰁯  > Restore Session For Current Directory", "<cmd>SessionRestore<CR>"),
-			dashboard.button("SPC wf", "  > Find Saved Session", "<cmd>AutoSession search<CR>"),
+			-- without a command, a button presses its key
+			dashboard.button("SPC wr", "󰁯  > Restore Session For Current Directory"),
+			dashboard.button("SPC wf", "  > Find Saved Session"),
+			dashboard.button("SPC wl", "󰆍  > Live Sessions"),
 			dashboard.button("q", " > Quit NVIM", "<cmd>qa<CR>"),
 		}
 
