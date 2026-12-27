@@ -79,7 +79,67 @@ def mix(a: Color, b: Color, t: float) -> Color:
     return Color(ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b))
 
 
-TEXT_KEYS = ("name",)
+# `italic = "func"` draws functions in italic
+TEXT_KEYS = ("name", "italic")
+
+# What a color means in code and in Neovim's interface: ink_<meaning>. Each one
+# defaults to another role; a palette whose own theme maps them differently sets
+# them in its file, as a hex color or as the name of a role.
+INK = {
+    "ink_comment": "comment",
+    "ink_punctuation": "fg",
+    "ink_keyword": "pink",
+    "ink_operator": "ink_keyword",
+    "ink_special": "ink_keyword",  # escapes, regexes, ${}
+    "ink_func": "green",
+    "ink_func_builtin": "ink_func",
+    "ink_macro": "ink_func",
+    "ink_decorator": "ink_func",
+    "ink_type": "cyan",
+    "ink_type_builtin": "ink_type",
+    "ink_module": "ink_type",
+    "ink_import": "ink_type",  # a component, class or namespace in its import
+    "ink_string": "yellow",
+    "ink_constant": "purple",
+    "ink_self": "ink_constant",  # self, this
+    "ink_parameter": "orange",
+    "ink_field": "fg",
+    "ink_tag": "ink_keyword",
+    "ink_component": "ink_type",  # <Button>, as where it is imported
+    "ink_tag_attribute": "ink_func",
+    "ink_tag_delimiter": "ink_punctuation",
+    "ink_strong": "fg",  # bold and italic prose
+    "ink_quote": "ink_comment",
+    "ink_code": "green",
+    "ink_list": "ink_accent",
+    "ink_link": "cyan",
+    "ink_heading1": "pink",
+    "ink_heading2": "purple",
+    "ink_heading3": "cyan",
+    "ink_heading4": "green",
+    "ink_heading5": "orange",
+    "ink_heading6": "yellow",
+    "ink_accent": "purple",  # the interface's own color
+    "ink_directory": "cyan",
+    "ink_match": "cyan",  # what a picker matched
+    "ink_search": "yellow",
+    "ink_search_current": "orange",
+    "ink_info": "cyan",
+    "ink_hint": "purple",
+    "ink_changed": "cyan",
+    # Panels (Lazy, which-key, Trouble…) color themselves with Neovim's basic groups
+    "ink_ui_function": "yellow",
+    "ink_ui_keyword": "cyan",
+    "ink_ui_name": "cyan",
+    "ink_ui_number": "orange",
+    "ink_ui_constant": "yellow",
+    "ink_ui_statement": "purple",
+    "ink_ui_operator": "purple",
+    "ink_ui_special": "green",
+    "ink_ui_title": "cyan",
+    "ink_command": "yellow",  # the statusline in command and terminal mode
+    "ink_terminal": "cyan",
+}
 
 
 def parse_toml(text: str) -> dict[str, dict[str, str]]:
@@ -94,7 +154,7 @@ def parse_toml(text: str) -> dict[str, dict[str, str]]:
             continue
         if m := re.fullmatch(r"\[([\w-]+)\]", line):
             current = tables.setdefault(m.group(1), {})
-        elif (m := re.fullmatch(r'([\w-]+)\s*=\s*"([^"]*)"', line)) and current is not None:
+        elif (m := re.fullmatch(r'([\w-]+)\s*=\s*"([^"]*)"\s*(?:#.*)?', line)) and current is not None:
             current[m.group(1)] = m.group(2)
         else:
             raise TemplateError(f"palette.toml:{lineno}: unsupported line {line!r}")
@@ -115,8 +175,19 @@ def load_palette(path: Path) -> dict[str, dict[str, object]]:
             "appearance": appearance,
             "slug": f"palette-{appearance}",
             "label": f"Palette {appearance.title()}",
+            "italic": "",
         }
+        for key in table:
+            if key.startswith("ink_") and key not in INK:
+                raise TemplateError(f"{path.name}: unknown meaning {key!r}")
+        table = {**INK, **table}
         for key, value in table.items():
+            seen = {key}
+            while key not in TEXT_KEYS and not value.startswith("#"):
+                if value not in table or value in seen:
+                    raise TemplateError(f"{path.name}: {key} names {value!r}, which is no color")
+                seen.add(value)
+                value = table[value]
             scope[key] = value if key in TEXT_KEYS else Color.parse(value)
         palette[appearance] = scope
     return palette

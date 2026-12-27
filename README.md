@@ -88,3 +88,5 @@ These third-party files are **not** covered by that license and keep their own t
 - `dot_config/zsh-autosuggestions/`: MIT, see its `LICENSE`
 - `dot_config/zsh-syntax-highlighting/`: BSD-3-Clause, see its `COPYING.md`
 - `dot_config/ghostty/shaders/`: MIT, from [ghostty-shader-playground](https://github.com/KroneCorylus/ghostty-shader-playground), see its `LICENSE`. `cursor_blaze.glsl` is a variant by [chardskarth](https://gist.github.com/chardskarth/95874c54e29da6b5a36ab7b50ae2d088), changed here to follow the cursor color.
+
+The Neovim colorscheme is my own, inspired by [dracula.nvim](https://github.com/Mofiqul/dracula.nvim).

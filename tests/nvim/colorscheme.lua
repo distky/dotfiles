@@ -1,4 +1,4 @@
--- The colorscheme (colors/palette.lua) themes what dracula.nvim leaves out, in both appearances.
+-- The colorscheme (colors/palette.lua), in both appearances.
 -- Run from the repo root:  nvim --headless -l tests/nvim/colorscheme.lua
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
@@ -7,11 +7,6 @@ vim.opt.rtp:prepend(repo .. "/dot_config/nvim")
 package.path = repo .. "/dot_config/nvim/lua/?.lua;" .. package.path
 
 local lazy = vim.fn.stdpath("data") .. "/lazy/"
-if not vim.uv.fs_stat(lazy .. "dracula") then
-	print("0 passed, dracula.nvim is not installed")
-	os.exit(0)
-end
-vim.opt.rtp:append(lazy .. "dracula")
 
 local failures, passed = 0, 0
 local function check(name, got, want)
@@ -87,7 +82,7 @@ for _, appearance in ipairs({ "dark", "light" }) do
 	check(appearance .. ": every group takes its colors from the palette", foreign, {})
 
 	local faint = {}
-	for _, name in ipairs({ "CurSearch", "FlashLabel", "MasonHeader", "MasonMutedBlock", "DiffAdd", "DiffChange", "DiffDelete", "DiffText", "CursorLine" }) do
+	for _, name in ipairs({ "Search", "CurSearch", "FlashLabel", "MasonHeader", "MasonMutedBlock", "DiffAdd", "DiffChange", "DiffDelete", "DiffText", "CursorLine" }) do
 		local group = hl(name)
 		if contrast(group.fg or fg, group.bg) < 4.5 then
 			table.insert(faint, name)
@@ -96,6 +91,23 @@ for _, appearance in ipairs({ "dark", "light" }) do
 	check(appearance .. ": text on colored backgrounds is readable", faint, {})
 
 	check(appearance .. ": a selection shows on the cursor line", hl("Visual").bg ~= hl("CursorLine").bg, true)
+	local wrong = {}
+	for name, meaning in pairs({
+		["@keyword"] = "keyword", ["@operator"] = "operator", ["@function"] = "func", ["@type"] = "type",
+		["@string"] = "string", ["@number"] = "constant", ["@variable.parameter"] = "parameter",
+		["@property"] = "field", ["@module"] = "module", ["@tag"] = "tag", ["@tag.component"] = "component", ["@variable.import"] = "import",
+	}) do
+		if hl(name).fg ~= tonumber(palette.ink[meaning]:sub(2), 16) then
+			table.insert(wrong, name)
+		end
+	end
+	check(appearance .. ": code follows the palette's own mapping", wrong, {})
+	check(appearance .. ": functions are italic only where the palette says so", hl("@function").italic or false, palette.italic == "func")
+	check(appearance .. ": the current match stands out", hl("CurSearch").bg ~= hl("Search").bg, true)
+	-- Colored text would look like another kind of symbol
+	local reference = hl("LspReferenceText")
+	check(appearance .. ": references keep the text's color", reference.fg, nil)
+	check(appearance .. ": references show on the cursor line", reference.bg ~= nil and reference.bg ~= hl("CursorLine").bg, true)
 	check(appearance .. ": a changed word shows in a changed line", hl("DiffText").bg ~= hl("DiffChange").bg, true)
 
 	local headings = {}

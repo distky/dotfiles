@@ -11,42 +11,89 @@
 		purple = "{{purple}}",
 		red = "{{red}}",
 		yellow = "{{yellow}}",
-		-- dracula.nvim's extra roles. Its `black` is both a surface below bg and
-		-- text on accents; `white` is secondary text.
-		bright_red = "{{red}}",
-		bright_green = "{{green}}",
-		bright_yellow = "{{yellow}}",
-		bright_blue = "{{purple}}",
-		bright_magenta = "{{pink}}",
-		bright_cyan = "{{cyan}}",
-		bright_white = "{{ansi_bright_white}}",
+		-- what each color means; see INK in themes/render.py
+		ink = {
+			comment = "{{ink_comment}}",
+			punctuation = "{{ink_punctuation}}",
+			keyword = "{{ink_keyword}}",
+			operator = "{{ink_operator}}",
+			special = "{{ink_special}}",
+			func = "{{ink_func}}",
+			func_builtin = "{{ink_func_builtin}}",
+			macro = "{{ink_macro}}",
+			decorator = "{{ink_decorator}}",
+			type = "{{ink_type}}",
+			type_builtin = "{{ink_type_builtin}}",
+			module = "{{ink_module}}",
+			import = "{{ink_import}}",
+			string = "{{ink_string}}",
+			constant = "{{ink_constant}}",
+			self = "{{ink_self}}",
+			parameter = "{{ink_parameter}}",
+			field = "{{ink_field}}",
+			tag = "{{ink_tag}}",
+			component = "{{ink_component}}",
+			tag_attribute = "{{ink_tag_attribute}}",
+			tag_delimiter = "{{ink_tag_delimiter}}",
+			strong = "{{ink_strong}}",
+			quote = "{{ink_quote}}",
+			code = "{{ink_code}}",
+			list = "{{ink_list}}",
+			link = "{{ink_link}}",
+			accent = "{{ink_accent}}",
+			directory = "{{ink_directory}}",
+			match = "{{ink_match}}",
+			info = "{{ink_info}}",
+			hint = "{{ink_hint}}",
+			changed = "{{ink_changed}}",
+			ui_function = "{{ink_ui_function}}",
+			ui_keyword = "{{ink_ui_keyword}}",
+			ui_name = "{{ink_ui_name}}",
+			ui_number = "{{ink_ui_number}}",
+			ui_constant = "{{ink_ui_constant}}",
+			ui_statement = "{{ink_ui_statement}}",
+			ui_operator = "{{ink_ui_operator}}",
+			ui_special = "{{ink_ui_special}}",
+			ui_title = "{{ink_ui_title}}",
+			command = "{{ink_command}}",
+			terminal = "{{ink_terminal}}",
+		},
+		-- "func" when functions are italic
+		italic = "{{italic}}",
+		-- markdown headings, H1..H6
+		heading = {
+			"{{ink_heading1}}", "{{ink_heading2}}", "{{ink_heading3}}",
+			"{{ink_heading4}}", "{{ink_heading5}}", "{{ink_heading6}}",
+		},
+		-- floats and menus
 		menu = "{{mix(bg, void, 0.4)}}",
-		visual = "{{selection}}",
-		gutter_fg = "{{mix(comment, selection, 0.59)}}",
-		nontext = "{{selection}}",
-		white = "{{fg}}",
+		-- a surface below bg, and text on accents
 		black = "{{mix(bg, black, pick(0.33, 0.06))}}",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "{{mix(bg, selection, 0.45)}}",
+		-- search matches, behind the text's own colors
+		search = "{{mix(bg, ink_search, 0.2)}}",
+		-- the match the cursor is on
+		search_current = "{{mix(bg, ink_search_current, pick(0.33, 0.26))}}",
 		-- backgrounds that keep the text's own colors readable; `text` is the
 		-- changed part of a changed line
 		diff = {
 			add = "{{mix(bg, green, pick(0.18, 0.15))}}",
-			change = "{{mix(bg, cyan, pick(0.12, 0.1))}}",
+			change = "{{mix(bg, ink_changed, pick(0.12, 0.1))}}",
 			delete = "{{mix(bg, red, pick(0.2, 0.15))}}",
-			text = "{{mix(bg, cyan, pick(0.32, 0.28))}}",
+			text = "{{mix(bg, ink_changed, pick(0.32, 0.28))}}",
 		},
 		-- git signs of staged changes: the same colors, muted
 		staged = {
 			add = "{{mix(bg, green, pick(0.6, 0.75))}}",
-			change = "{{mix(bg, cyan, pick(0.6, 0.75))}}",
+			change = "{{mix(bg, ink_changed, pick(0.6, 0.75))}}",
 			delete = "{{mix(bg, red, pick(0.6, 0.75))}}",
 		},
 		-- markdown heading bars, H1..H6: each heading color tinted into the background
 		heading_bg = {
-			"{{mix(bg, pink, pick(0.22, 0.2))}}", "{{mix(bg, purple, pick(0.22, 0.2))}}",
-			"{{mix(bg, cyan, pick(0.22, 0.2))}}", "{{mix(bg, green, pick(0.22, 0.2))}}",
-			"{{mix(bg, orange, pick(0.22, 0.2))}}", "{{mix(bg, yellow, pick(0.22, 0.2))}}",
+			"{{mix(bg, ink_heading1, pick(0.22, 0.2))}}", "{{mix(bg, ink_heading2, pick(0.22, 0.2))}}",
+			"{{mix(bg, ink_heading3, pick(0.22, 0.2))}}", "{{mix(bg, ink_heading4, pick(0.22, 0.2))}}",
+			"{{mix(bg, ink_heading5, pick(0.22, 0.2))}}", "{{mix(bg, ink_heading6, pick(0.22, 0.2))}}",
 		},
 		-- :terminal colors 0-15, matching ghostty/kitty
 		terminal = {

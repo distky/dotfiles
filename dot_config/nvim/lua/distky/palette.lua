@@ -14,42 +14,89 @@ return {
 		purple = "#CBA6F7",
 		red = "#F38BA8",
 		yellow = "#F9E2AF",
-		-- dracula.nvim's extra roles. Its `black` is both a surface below bg and
-		-- text on accents; `white` is secondary text.
-		bright_red = "#F38BA8",
-		bright_green = "#A6E3A1",
-		bright_yellow = "#F9E2AF",
-		bright_blue = "#CBA6F7",
-		bright_magenta = "#F5C2E7",
-		bright_cyan = "#94E2D5",
-		bright_white = "#FFFFFF",
+		-- what each color means; see INK in themes/render.py
+		ink = {
+			comment = "#9399B2",
+			punctuation = "#9399B2",
+			keyword = "#CBA6F7",
+			operator = "#89DCEB",
+			special = "#F5C2E7",
+			func = "#89B4FA",
+			func_builtin = "#FAB387",
+			macro = "#F5C2E7",
+			decorator = "#FAB387",
+			type = "#F9E2AF",
+			type_builtin = "#CBA6F7",
+			module = "#F9E2AF",
+			import = "#CDD6F4",
+			string = "#A6E3A1",
+			constant = "#FAB387",
+			self = "#F38BA8",
+			parameter = "#EBA0AC",
+			field = "#B4BEFE",
+			tag = "#89B4FA",
+			component = "#F5C2E7",
+			tag_attribute = "#F9E2AF",
+			tag_delimiter = "#94E2D5",
+			strong = "#F38BA8",
+			quote = "#F5C2E7",
+			code = "#A6E3A1",
+			list = "#94E2D5",
+			link = "#89B4FA",
+			accent = "#89B4FA",
+			directory = "#89B4FA",
+			match = "#89B4FA",
+			info = "#89DCEB",
+			hint = "#94E2D5",
+			changed = "#89B4FA",
+			ui_function = "#89B4FA",
+			ui_keyword = "#CBA6F7",
+			ui_name = "#F2CDCD",
+			ui_number = "#FAB387",
+			ui_constant = "#FAB387",
+			ui_statement = "#CBA6F7",
+			ui_operator = "#89DCEB",
+			ui_special = "#F5C2E7",
+			ui_title = "#89B4FA",
+			command = "#FAB387",
+			terminal = "#A6E3A1",
+		},
+		-- "func" when functions are italic
+		italic = "func",
+		-- markdown headings, H1..H6
+		heading = {
+			"#F38BA8", "#FAB387", "#F9E2AF",
+			"#A6E3A1", "#74C7EC", "#B4BEFE",
+		},
+		-- floats and menus
 		menu = "#12121C",
-		visual = "#45475A",
-		gutter_fg = "#55586C",
-		nontext = "#45475A",
-		white = "#CDD6F4",
+		-- a surface below bg, and text on accents
 		black = "#14141F",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "#303042",
+		-- search matches, behind the text's own colors
+		search = "#334454",
+		-- the match the cursor is on
+		search_current = "#644256",
 		-- backgrounds that keep the text's own colors readable; `text` is the
 		-- changed part of a changed line
 		diff = {
 			add = "#364143",
-			change = "#2C3642",
+			change = "#2B3046",
 			delete = "#493446",
-			text = "#445D63",
+			text = "#404E6F",
 		},
 		-- git signs of staged changes: the same colors, muted
 		staged = {
 			add = "#709473",
-			change = "#659492",
+			change = "#5E78A8",
 			delete = "#9E5F77",
 		},
 		-- markdown heading bars, H1..H6: each heading color tinted into the background
 		heading_bg = {
-			"#4D4257", "#443C5A",
-			"#384953", "#3C4947",
-			"#4E3F42", "#4E494A",
+			"#4D3649", "#4E3F42",
+			"#4E494A", "#3C4947",
+			"#314358", "#3F415C",
 		},
 		-- :terminal colors 0-15, matching ghostty/kitty
 		terminal = {
@@ -73,42 +120,89 @@ return {
 		purple = "#8839EF",
 		red = "#D20F39",
 		yellow = "#DF8E1D",
-		-- dracula.nvim's extra roles. Its `black` is both a surface below bg and
-		-- text on accents; `white` is secondary text.
-		bright_red = "#D20F39",
-		bright_green = "#40A02B",
-		bright_yellow = "#DF8E1D",
-		bright_blue = "#8839EF",
-		bright_magenta = "#EA76CB",
-		bright_cyan = "#179299",
-		bright_white = "#EFF1F5",
+		-- what each color means; see INK in themes/render.py
+		ink = {
+			comment = "#7C7F93",
+			punctuation = "#7C7F93",
+			keyword = "#8839EF",
+			operator = "#04A5E5",
+			special = "#EA76CB",
+			func = "#1E66F5",
+			func_builtin = "#FE640B",
+			macro = "#EA76CB",
+			decorator = "#FE640B",
+			type = "#DF8E1D",
+			type_builtin = "#8839EF",
+			module = "#DF8E1D",
+			import = "#4C4F69",
+			string = "#40A02B",
+			constant = "#FE640B",
+			self = "#D20F39",
+			parameter = "#E64553",
+			field = "#7287FD",
+			tag = "#1E66F5",
+			component = "#EA76CB",
+			tag_attribute = "#DF8E1D",
+			tag_delimiter = "#179299",
+			strong = "#D20F39",
+			quote = "#EA76CB",
+			code = "#40A02B",
+			list = "#179299",
+			link = "#1E66F5",
+			accent = "#1E66F5",
+			directory = "#1E66F5",
+			match = "#1E66F5",
+			info = "#04A5E5",
+			hint = "#179299",
+			changed = "#1E66F5",
+			ui_function = "#1E66F5",
+			ui_keyword = "#8839EF",
+			ui_name = "#DD7878",
+			ui_number = "#FE640B",
+			ui_constant = "#FE640B",
+			ui_statement = "#8839EF",
+			ui_operator = "#04A5E5",
+			ui_special = "#EA76CB",
+			ui_title = "#1E66F5",
+			command = "#FE640B",
+			terminal = "#40A02B",
+		},
+		-- "func" when functions are italic
+		italic = "func",
+		-- markdown headings, H1..H6
+		heading = {
+			"#D20F39", "#FE640B", "#DF8E1D",
+			"#40A02B", "#209FB5", "#7287FD",
+		},
+		-- floats and menus
 		menu = "#F5F7F9",
-		visual = "#BCC0CC",
-		gutter_fg = "#A2A5B5",
-		nontext = "#BCC0CC",
-		white = "#4C4F69",
+		-- a surface below bg, and text on accents
 		black = "#E1E3E6",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "#D8DBE3",
+		-- search matches, behind the text's own colors
+		search = "#C0E2F2",
+		-- the match the cursor is on
+		search_current = "#E7B6C4",
 		-- backgrounds that keep the text's own colors readable; `text` is the
 		-- changed part of a changed line
 		diff = {
 			add = "#D5E5D7",
-			change = "#D9E8EC",
+			change = "#DAE3F5",
 			delete = "#EBCFD9",
-			text = "#B3D6DB",
+			text = "#B4CAF5",
 		},
 		-- git signs of staged changes: the same colors, muted
 		staged = {
 			add = "#6CB45E",
-			change = "#4DAAB0",
+			change = "#5289F5",
 			delete = "#D94868",
 		},
 		-- markdown heading bars, H1..H6: each heading color tinted into the background
 		heading_bg = {
-			"#EED8ED", "#DACCF4",
-			"#C4DEE3", "#CCE1CD",
-			"#F2D5C6", "#ECDDCA",
+			"#E9C4CF", "#F2D5C6",
+			"#ECDDCA", "#CCE1CD",
+			"#C6E1E8", "#D6DCF7",
 		},
 		-- :terminal colors 0-15, matching ghostty/kitty
 		terminal = {

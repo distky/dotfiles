@@ -59,15 +59,14 @@ def contrast(a: render.Color, b: render.Color) -> float:
 
 def preview(path: Path) -> str:
     out = []
-    for appearance, table in render.parse_toml(path.read_text()).items():
-        color = {k: render.Color.parse(v) for k, v in table.items() if k not in render.TEXT_KEYS}
+    for appearance, color in render.load_palette(path).items():
         bg = color["bg"]
 
         def row(role: str, text: str) -> str:
             c = color[role]
             return f"\x1b[48;2;{bg.r};{bg.g};{bg.b}m\x1b[38;2;{c.r};{c.g};{c.b}m  {text:<30}\x1b[0m"
 
-        out += [f"{table['name']} ({appearance})", row("fg", "The quick brown fox")]
+        out += [f"{color['name']} ({appearance})", row("fg", "The quick brown fox")]
         out += [row(role, f"██ {role:<10} {contrast(color[role], bg):>4.1f}:1") for role in ACCENTS]
         out.append("")
     return "\n".join(out + ["Text is easy to read from 4.5:1."])

@@ -13,6 +13,9 @@
 # `black` is the same in both: for shades that get darker in either appearance
 # (mantle/crust, text on accent backgrounds).
 #
+# ink_* say what a color means in code; the meanings and what they default to are
+# INK in themes/render.py. A value is a hex color or the name of a role.
+#
 # ansi_* are the terminal's black/white slots (0, 7, 8, 15). The colored
 # slots 1-6 and their bright twins 9-14 are the base accents. ansi_white is fg
 # in both appearances: programs print plain text in it.
@@ -39,6 +42,60 @@ ansi_white = "#CDD6F4"
 ansi_bright_black = "#6C7086"
 ansi_bright_white = "#FFFFFF"
 
+# Catppuccin's own mapping, from its Neovim theme; italic functions, pink
+# components and plain imports are from its VS Code theme
+italic = "func"
+ink_comment = "#9399B2" # overlay2
+ink_punctuation = "#9399B2" # overlay2
+ink_keyword = "purple"
+ink_operator = "#89DCEB" # sky
+ink_special = "pink"
+ink_func = "#89B4FA" # blue
+ink_func_builtin = "orange"
+ink_macro = "pink"
+ink_decorator = "orange"
+ink_type = "yellow"
+ink_type_builtin = "purple"
+ink_import = "fg"
+ink_string = "green"
+ink_constant = "orange"
+ink_self = "red"
+ink_parameter = "#EBA0AC" # maroon
+ink_field = "#B4BEFE" # lavender
+ink_tag = "#89B4FA" # blue
+ink_component = "pink"
+ink_tag_attribute = "yellow"
+ink_tag_delimiter = "cyan"
+ink_strong = "red"
+ink_quote = "pink"
+ink_list = "cyan"
+ink_link = "#89B4FA" # blue
+ink_heading1 = "red"
+ink_heading2 = "orange"
+ink_heading3 = "yellow"
+ink_heading4 = "green"
+ink_heading5 = "#74C7EC" # sapphire
+ink_heading6 = "#B4BEFE" # lavender
+ink_accent = "#89B4FA" # blue
+ink_directory = "#89B4FA" # blue
+ink_match = "#89B4FA" # blue
+ink_search = "#89DCEB" # sky
+ink_search_current = "red"
+ink_info = "#89DCEB" # sky
+ink_hint = "cyan"
+ink_changed = "#89B4FA" # blue
+ink_ui_function = "ink_func"
+ink_ui_keyword = "purple"
+ink_ui_name = "#F2CDCD" # flamingo
+ink_ui_number = "orange"
+ink_ui_constant = "orange"
+ink_ui_statement = "purple"
+ink_ui_operator = "ink_operator"
+ink_ui_special = "pink"
+ink_ui_title = "ink_accent"
+ink_command = "orange"
+ink_terminal = "green"
+
 [light]
 name = "Catppuccin Latte"
 
@@ -60,3 +117,57 @@ ansi_black = "#4C4F69"
 ansi_white = "#4C4F69"
 ansi_bright_black = "#7C7F93"
 ansi_bright_white = "#EFF1F5"
+
+# Catppuccin's own mapping, from its Neovim theme; italic functions, pink
+# components and plain imports are from its VS Code theme
+italic = "func"
+ink_comment = "#7C7F93" # overlay2
+ink_punctuation = "#7C7F93" # overlay2
+ink_keyword = "purple"
+ink_operator = "#04A5E5" # sky
+ink_special = "pink"
+ink_func = "#1E66F5" # blue
+ink_func_builtin = "orange"
+ink_macro = "pink"
+ink_decorator = "orange"
+ink_type = "yellow"
+ink_type_builtin = "purple"
+ink_import = "fg"
+ink_string = "green"
+ink_constant = "orange"
+ink_self = "red"
+ink_parameter = "#E64553" # maroon
+ink_field = "#7287FD" # lavender
+ink_tag = "#1E66F5" # blue
+ink_component = "pink"
+ink_tag_attribute = "yellow"
+ink_tag_delimiter = "cyan"
+ink_strong = "red"
+ink_quote = "pink"
+ink_list = "cyan"
+ink_link = "#1E66F5" # blue
+ink_heading1 = "red"
+ink_heading2 = "orange"
+ink_heading3 = "yellow"
+ink_heading4 = "green"
+ink_heading5 = "#209FB5" # sapphire
+ink_heading6 = "#7287FD" # lavender
+ink_accent = "#1E66F5" # blue
+ink_directory = "#1E66F5" # blue
+ink_match = "#1E66F5" # blue
+ink_search = "#04A5E5" # sky
+ink_search_current = "red"
+ink_info = "#04A5E5" # sky
+ink_hint = "cyan"
+ink_changed = "#1E66F5" # blue
+ink_ui_function = "ink_func"
+ink_ui_keyword = "purple"
+ink_ui_name = "#DD7878" # flamingo
+ink_ui_number = "orange"
+ink_ui_constant = "orange"
+ink_ui_statement = "purple"
+ink_ui_operator = "ink_operator"
+ink_ui_special = "pink"
+ink_ui_title = "ink_accent"
+ink_command = "orange"
+ink_terminal = "green"

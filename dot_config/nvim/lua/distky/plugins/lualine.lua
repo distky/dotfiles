@@ -17,12 +17,12 @@ return {
 				}
 			end
 			return {
-				normal = mode(p.purple),
+				normal = mode(p.ink.accent),
 				insert = mode(p.green),
-				visual = mode(p.pink),
-				command = mode(p.yellow),
+				visual = mode(p.ink.keyword),
+				command = mode(p.ink.command),
 				replace = mode(p.red),
-				terminal = mode(p.cyan),
+				terminal = mode(p.ink.terminal),
 				inactive = {
 					a = { bg = p.selection, fg = p.comment, gui = "bold" },
 					b = { bg = p.selection, fg = p.comment },
