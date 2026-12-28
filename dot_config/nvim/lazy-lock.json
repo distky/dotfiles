@@ -29,7 +29,7 @@
   "nvim-lsp-file-operations": { "branch": "master", "commit": "5e9c9750012878719590576b01d70def3893ff50" },
   "nvim-lspconfig": { "branch": "master", "commit": "f8af3741eff36b4034edcf7f624e461ce3e0d055" },
   "nvim-surround": { "branch": "main", "commit": "2e93e154de9ff326def6480a4358bfc149d5da2c" },
-  "nvim-tree.lua": { "branch": "master", "commit": "017a2e40d926b3a7f6683400696d53a0fdd23a54" },
+  "nvim-tree.lua": { "branch": "master", "commit": "db38ab66edea53ca56d85e462b661d889973d607" },
   "nvim-treesitter": { "branch": "main", "commit": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49" },
   "nvim-ts-autotag": { "branch": "main", "commit": "1d0a655cbb22cfd01d489bf95e990b40d075b477" },
   "nvim-ts-context-commentstring": { "branch": "main", "commit": "6141a40173c6efa98242dc951ed4b6f892c97027" },

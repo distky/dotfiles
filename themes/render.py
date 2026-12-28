@@ -104,15 +104,20 @@ INK = {
     "ink_self": "ink_constant",  # self, this
     "ink_parameter": "orange",
     "ink_field": "fg",
+    "ink_data_key": "cyan",  # keys in JSON and YAML
     "ink_tag": "ink_keyword",
     "ink_component": "ink_type",  # <Button>, as where it is imported
     "ink_tag_attribute": "ink_func",
     "ink_tag_delimiter": "ink_punctuation",
-    "ink_strong": "fg",  # bold and italic prose
-    "ink_quote": "ink_comment",
+    "ink_markup": "orange",  # prose marked in a way that has no color below
+    "ink_strong": "orange",
+    "ink_emphasis": "fg",
+    "ink_quote": "ink_markup",
+    "ink_math": "ink_markup",
     "ink_code": "green",
-    "ink_list": "ink_accent",
+    "ink_list": "cyan",
     "ink_link": "cyan",
+    "ink_heading": "pink",  # table heads, and headings outside markdown
     "ink_heading1": "pink",
     "ink_heading2": "purple",
     "ink_heading3": "cyan",
@@ -125,7 +130,7 @@ INK = {
     "ink_search": "yellow",
     "ink_search_current": "orange",
     "ink_info": "cyan",
-    "ink_hint": "purple",
+    "ink_hint": "cyan",
     "ink_changed": "cyan",
     # Panels (Lazy, which-key, Trouble…) color themselves with Neovim's basic groups
     "ink_ui_function": "yellow",

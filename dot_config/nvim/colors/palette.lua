@@ -14,8 +14,8 @@ local ink = setmetatable({
 	quiet = palette.comment, -- line numbers, hints
 	faint = palette.selection, -- barely there: whitespace, separators
 }, { __index = palette.ink })
--- Without a color of its own, bold text in a heading keeps the heading's
-local strong = ink.strong ~= ink.text and ink.strong or nil
+-- Without a color of its own, italic text in a heading keeps the heading's
+local emphasis = ink.emphasis ~= ink.text and ink.emphasis or nil
 -- Backgrounds, from lowest to highest
 local surface = {
 	raised = palette.menu,
@@ -72,6 +72,8 @@ local groups = {
 	["@variable.import"] = { fg = ink.import }, -- see after/queries
 	["@variable.member"] = { fg = ink.field },
 	["@property"] = { fg = ink.field },
+	["@property.json"] = { fg = ink.data_key }, -- jsonc too
+	["@property.yaml"] = "@property.json",
 	["@module"] = { fg = ink.module },
 	["@constant"] = { fg = ink.constant },
 	["@constant.builtin"] = "@constant",
@@ -106,13 +108,13 @@ local groups = {
 	["@module.builtin"] = { fg = ink.module, italic = true },
 
 	-- Prose
-	["@markup"] = { fg = ink.text },
-	["@markup.strong"] = { fg = strong, bold = true },
-	["@markup.italic"] = { fg = strong, italic = true },
+	["@markup"] = { fg = ink.markup },
+	["@markup.strong"] = { fg = ink.strong, bold = true },
+	["@markup.italic"] = { fg = emphasis, italic = true },
 	["@markup.raw"] = { fg = ink.code },
-	["@markup.math"] = "@constant",
-	["@markup.heading"] = { fg = ink.accent, bold = true },
-	["@markup.quote"] = { fg = ink.quote, italic = true },
+	["@markup.math"] = { fg = ink.math },
+	["@markup.heading"] = { fg = ink.heading, bold = true },
+	["@markup.quote"] = { fg = ink.quote },
 	["@markup.list"] = { fg = ink.list },
 
 	-- Language servers' tokens are drawn over treesitter's. Leave variable and
@@ -258,6 +260,10 @@ local groups = {
 
 	-- trouble
 	TroubleCount = { fg = ink.text },
+
+	-- render-markdown.nvim
+	RenderMarkdownCode = { bg = surface.selected },
+	RenderMarkdownCodeInfo = { fg = ink.ui_keyword },
 
 	-- flash
 	FlashLabel = bold_block(palette.red),
