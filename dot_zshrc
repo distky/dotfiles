@@ -34,6 +34,12 @@ if (( $+functions[_just] )); then
     compdef _just_dotfiles just
 fi
 
+# palette (bling.sh) takes one palette's name.
+_palette_names() {
+    (( CURRENT == 2 )) && compadd -- ${${(f)"$(palette --list 2>/dev/null)"}##[* ] }
+}
+compdef _palette_names palette
+
 if [ $(ps ax | grep "[s]sh-agent" | wc -l) -eq 0 ] ; then
     eval $(ssh-agent -s) > /dev/null
     if [ "$(ssh-add -l)" = "The agent has no identities." ] ; then
@@ -82,6 +88,10 @@ setopt AUTO_CD              # Auto changes to a directory without typing cd.
 SHELL="$(which zsh)"
 # autoload -U colors
 #colors
+# Suggest what Tab would complete when the history has nothing; in the background,
+# or a slow completion would hold up typing.
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_USE_ASYNC=1
 source ~/.config/zsh-autosuggestions/zsh-autosuggestions.zsh
 source ~/.config/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 

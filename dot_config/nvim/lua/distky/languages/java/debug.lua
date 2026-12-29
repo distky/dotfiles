@@ -25,9 +25,10 @@ local function find_jdtls(config)
 	return client, ws
 end
 
--- KEY=value lines of the project's .env, which Spring services tend to need.
+-- KEY=value lines of the project's .env, which Spring services tend to need. Spring
+-- logs in color only to a terminal, unless told to; the .env can say otherwise.
 local function read_env(dir)
-	local env = {}
+	local env = { SPRING_OUTPUT_ANSI_ENABLED = "always" }
 	local file = io.open(vim.fs.joinpath(dir, ".env"))
 	for line in file and file:lines() or function() end do
 		local key, value = line:match("^%s*([%w_.]+)%s*=%s*(.-)%s*$")

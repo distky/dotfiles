@@ -45,11 +45,25 @@ if [ "$(command -v nvim)" ] && [ "$(command -v fzf)" ]; then
     }
 fi
 
+# palette: switch every tool to another palette, from any folder. Alone it opens a
+# picker with a preview; palette <name> switches directly, palette --list names them.
+if [ "$(command -v chezmoi)" ] && [ "$(command -v python3)" ]; then
+    palette() {
+        _palette=$(chezmoi source-path) || return
+        python3 "$_palette/themes/switch.py" "$@"
+    }
+fi
+
 # set ATUIN_INIT_FLAGS in your ~/.bashrc before ublue-bling is sourced.
 # Atuin allows these flags: "--disable-up-arrow" and/or "--disable-ctrl-r"
 ATUIN_INIT_FLAGS=${ATUIN_INIT_FLAGS:-""}
 
 if [ $shell_name = "bash" ]; then
+    # Tab completes palette's names; zsh's completion is in .zshrc.
+    _palette_names() {
+        [ "$COMP_CWORD" -eq 1 ] && COMPREPLY=($(compgen -W "$(palette --list 2>/dev/null | tr -d '*')" -- "$2"))
+    }
+    complete -F _palette_names palette
     # Initialize direnv before bash-preexec to avoid PROMPT_COMMAND conflicts
     # See: https://github.com/rcaloras/bash-preexec/pull/143
     [ "$(command -v direnv)" ] && eval "$(direnv hook bash)"

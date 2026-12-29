@@ -14,15 +14,7 @@ function send(message: object) {
 }
 
 adapter.on("Adapter.response", send);
-adapter.on("Adapter.event", (event: any) => {
-  // The output panel shows plain text: no colors, no "clear screen" from --watch.
-  if (event.event === "output") {
-    const output = event.body.output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
-    if (!output) return;
-    event = { ...event, body: { ...event.body, output } };
-  }
-  send(event);
-});
+adapter.on("Adapter.event", send);
 adapter.on("Adapter.error", (error: Error) => console.error(error));
 
 // `bun --watch` restarts the program in place, which drops the connection and

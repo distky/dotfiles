@@ -155,6 +155,11 @@ local function language_of(bufnr)
 	end
 end
 
+---Whether the buffer is one of Spring Boot's configuration files.
+function M.is_properties(bufnr)
+	return language_of(bufnr) ~= nil
+end
+
 -- The server ends a completed key with "=" or ":" without looking at what follows
 -- the cursor. Drop it where the line already has one: "server.po|=80".
 function M.drop_separator(items, rest)

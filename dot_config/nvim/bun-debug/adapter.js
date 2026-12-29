@@ -4527,15 +4527,7 @@ function send(message) {
   process.stdout.write(body);
 }
 adapter.on("Adapter.response", send);
-adapter.on("Adapter.event", (event) => {
-  if (event.event === "output") {
-    const output = event.body.output.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
-    if (!output)
-      return;
-    event = { ...event, body: { ...event.body, output } };
-  }
-  send(event);
-});
+adapter.on("Adapter.event", send);
 adapter.on("Adapter.error", (error) => console.error(error));
 var setup;
 var connections = 0;

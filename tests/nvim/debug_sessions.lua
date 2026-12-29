@@ -42,14 +42,15 @@ local repl = { commands = { clear = { ".clear" }, custom_commands = {} } }
 function repl.clear()
 	vim.api.nvim_buf_set_lines(repl_buf, 0, -1, false, { "" })
 end
-function repl.append(text)
+function repl.append(text, _, opts)
 	local at = vim.api.nvim_buf_line_count(repl_buf) - 1
-	if at == 0 then
-		vim.api.nvim_buf_set_lines(repl_buf, 0, 0, false, vim.split(text, "\n"))
+	if at == 0 or opts and opts.newline then
+		vim.api.nvim_buf_set_lines(repl_buf, at, at, false, vim.split(text, "\n"))
 	else
 		local last = #vim.api.nvim_buf_get_lines(repl_buf, at - 1, at, false)[1]
 		vim.api.nvim_buf_set_text(repl_buf, at - 1, last, at - 1, last, vim.split(text, "\n"))
 	end
+	return at
 end
 package.loaded["dap.repl"] = repl
 package.loaded["dap-view.options.winbar"] = { set_winbar_opt = function() end }
@@ -263,6 +264,38 @@ repl.commands.custom_commands[".clear"]()
 switch(two)
 repl.commands.custom_commands[".clear"]()
 check(".clear still clears", shows(), "")
+
+-- colors: the highlighted texts in the REPL, with their group
+local function colored()
+	local found = {}
+	for _, mark in ipairs(require("distky.ansi").read(repl_buf)) do
+		local text = vim.api.nvim_buf_get_text(repl_buf, mark[1], mark[2], mark[3], mark[4], {})
+		table.insert(found, table.concat(text, "|") .. "=" .. mark[5])
+	end
+	return found
+end
+local red, blue = session(20, "red"), session(21, "blue")
+switch(red)
+says(red, "plain \27[31mred\nstill")
+says(red, " red\27[0m plain\n")
+check("codes are gone from the text", shows(), "plain red\nstill red plain")
+local reds = { "red|still=Ansi_fg_1", " red=Ansi_fg_1" }
+check("a color goes on in the next output", colored(), reds)
+says(blue, "one\n\27[3")
+says(blue, "4mblue\27[0m\n")
+switch(blue)
+check("output printed while hidden is colored", { shows(), colored() }, { "one\nblue", { "blue=Ansi_fg_4" } })
+says(blue, "x \27[1mbold\27[0m\n")
+check("and what comes after it", colored(), { "blue=Ansi_fg_4", "bold=Ansi_bold_true" })
+switch(red)
+check("switching back keeps the colors", { shows(), colored() }, { "plain red\nstill red plain", reds })
+repl.append("\27[32mresult\27[0m", nil, { newline = true })
+check("the result of an expression is colored", colored()[3], "result=Ansi_fg_2")
+says(red, "\27[31mdied")
+require("distky.debug_output").note(red, "── ended ──")
+check("our own note isn't", { shows():match("[^\n]*$"), #colored() }, { "── ended ──", 4 })
+repl.commands.custom_commands[".clear"]()
+check(".clear clears the colors", colored(), {})
 
 for id in pairs(roots) do
 	roots[id] = nil

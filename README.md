@@ -36,7 +36,7 @@ Always edit the source files in this repo, not the copies in `$HOME`, because `c
 | Editors  | Neovim (lazy.nvim, native LSP), Zed                                 |
 | CLI      | bat, btop, eza, ugrep, yazi                                         |
 
-`bling.sh` holds the shared shell setup used by both zsh and bash: it adds aliases (`ls` → eza, `grep` → ugrep, `cat` → bat) and initializes direnv, atuin, starship and zoxide. It also has `nvl`, which picks a live Neovim session and attaches to it. Each step runs only if that tool is installed, so a fresh machine still works before everything is set up.
+`bling.sh` holds the shared shell setup used by both zsh and bash: it adds aliases (`ls` → eza, `grep` → ugrep, `cat` → bat) and initializes direnv, atuin, starship and zoxide. It also has `nvl`, which picks a live Neovim session and attaches to it, and `palette`, which switches the [theme](#theme). Each step runs only if that tool is installed, so a fresh machine still works before everything is set up.
 
 zsh-autosuggestions and zsh-syntax-highlighting are vendored under `dot_config/`, so no plugin manager is needed.
 
@@ -57,12 +57,14 @@ rustup component add rust-analyzer rustfmt clippy
 
 ### Theme
 
-Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, lazygit, Neovim, tmux, yazi, Zed and zellij. That file is a link to one of the palettes in `themes/palettes/`; `themes/current.toml`, which git ignores, links to another one if you switch on this machine.
+Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, lazygit, Neovim, tmux, yazi, Zed and zellij. `themes/palette.toml` is a link to one of the palettes in `themes/palettes/`; `themes/current.toml`, which git ignores, links to another one if you switch on this machine. With Catppuccin, Zed uses [Catppuccin's own theme](https://github.com/catppuccin/zed) (MIT) instead of a rendered template.
 
 ```sh
-just palette              # pick a palette, with a preview, and switch every tool to it
-just palette catppuccin   # or name it
+palette              # pick a palette, with a preview, and switch every tool to it
+palette catppuccin   # or name it
 ```
+
+`palette` works in any folder; `just palette` does the same inside this repo.
 
 This renders the themes, applies them, rebuilds bat's cache and reloads kitty, tmux and herdr. Reload Ghostty's config and restart Neovim yourself. Git doesn't see a switch: it compares the themes in the committed palette. After pulling theme changes with another palette in use, run `just render` before `chezmoi apply`. To add a palette, copy a file in `themes/palettes/` and change its names and colors. On a new machine, run `bat cache --build` once so bat finds its themes.
 

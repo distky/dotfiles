@@ -169,6 +169,7 @@ function M.command(ws, dir, test, port)
 	if module then -- with the modules it needs, which don't have this test
 		vim.list_extend(argv, { "-pl", module, "-am", "-Dsurefire.failIfNoSpecifiedTests=false" })
 	end
+	table.insert(argv, "-Dstyle.color=always") -- otherwise only in a terminal
 	return argv, base, port
 end
 
@@ -185,7 +186,7 @@ end
 local function show_failure(text)
 	vim.cmd("botright 15new")
 	vim.bo.buftype, vim.bo.bufhidden = "nofile", "wipe"
-	vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(vim.trim(text), "\n"))
+	require("distky.ansi").fill(0, vim.trim(text))
 	vim.bo.modifiable = false
 	vim.cmd("normal! G")
 end

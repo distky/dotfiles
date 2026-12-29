@@ -39,7 +39,7 @@ test-themes:
 [group('test')]
 test-tools:
     @python3 tests/tools/test_java_update.py
-    @if [ -f public/test_publish.py ]; then python3 public/test_publish.py; fi
+    @for t in public/test_*.py; do [ ! -f "$t" ] || python3 "$t" || exit 1; done
 
 # Switch every tool to another palette: pick one, or name it: just palette catppuccin
 [group('themes')]

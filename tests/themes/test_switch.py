@@ -1,6 +1,8 @@
 """python3 tests/themes/test_switch.py: switches palettes in a copy of the repo; never touches $HOME."""
 
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +57,46 @@ class Switch(unittest.TestCase):
             self.assertIn(color, self.ghostty())
             self.assertIn(f"* {name}", self.run_switch("--list").stdout)
         self.assertEqual(kept, {p: p.read_text() for p in (self.repo / "themes/palettes").iterdir()})
+
+    def test_zed_uses_the_official_theme_of_a_palette_that_has_one(self):
+        def zed():
+            return json.loads((self.repo / "dot_config/zed/themes/palette.json").read_text())["themes"]
+
+        official = json.loads((self.repo / "themes/official/catppuccin/zed.json").read_text())["themes"]
+        styles = {theme["name"]: theme["style"] for theme in official}
+        done = self.run_switch("catppuccin")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertEqual([(t["name"], t["appearance"]) for t in zed()], [("Palette Dark", "dark"), ("Palette Light", "light")])
+        self.assertEqual([t["style"] for t in zed()], [styles["Catppuccin Mocha"], styles["Catppuccin Latte"]])
+        self.assertEqual(self.run_switch("one").returncode, 0)
+        self.assertEqual(zed()[0]["name"], "Palette Dark")
+        self.assertIn("112233", str(zed()).lower())
+
+    def test_the_terminal_can_have_other_colors_than_the_accents(self):
+        text = (self.repo / "themes/palettes/one.toml").read_text()
+        extra = 'ansi_blue = "#1357A9"\nansi_bright_blue = "#2468B1"\nansi_bright_black = "#97531F"\nshine = "bg"\n'
+        text = re.sub(r"^ansi_bright_black = .*\n", "", text, flags=re.M)
+        (self.repo / "themes/palettes/other.toml").write_text(re.sub(r"^(name = .*\n)", r"\1" + extra, text, flags=re.M))
+        done = self.run_switch("other")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        slots = dict(re.findall(r"^PALETTE = (\d+)=(#\w+)$", self.ghostty(), re.M))
+        self.assertEqual([slots["4"], slots["12"], slots["8"]], ["#1357A9", "#2468B1", "#97531F"])
+        # Claude's theme finds the accent in another slot.
+        claude = json.loads((self.repo / "dot_claude/themes/palette-auto.json").read_text())["overrides"]
+        dark = json.loads((self.repo / "dot_claude/themes/palette-dark.json").read_text())["overrides"]
+        for token, color in dark.items():
+            if color.startswith("#"):
+                self.assertEqual(slots[re.fullmatch(r"ansi256\((\d+)\)", claude[token]).group(1)].lower(), color)
+
+    def test_the_shell_command_works_in_any_folder(self):
+        self.stub("chezmoi", f'case $1 in source-path) echo "{self.repo}";; target-path) shift; printf "%s\\n" "$@";; esac')
+        env = {**os.environ, "PATH": f"{self.bin}:/usr/bin:/bin", "HOME": str(self.repo.parent), "BLING_SOURCED": "0"}
+        for shell in filter(shutil.which, ("bash", "zsh")):
+            for name in ("one", "two"):
+                done = subprocess.run([shell, "-c", '. "$1"; palette "$2"', shell, str(self.repo / "bling.sh"), name],
+                                      cwd="/", env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                self.assertEqual(done.returncode, 0, done.stdout)
+                self.assertEqual(os.readlink(self.current), f"palettes/{name}.toml")
 
     def test_applies_nothing_when_chezmoi_uses_another_folder(self):
         self.stub("chezmoi", 'echo /somewhere/else')

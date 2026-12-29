@@ -102,9 +102,9 @@
 		},
 		-- :terminal colors 0-15, matching ghostty/kitty
 		terminal = {
-			"{{ansi_black}}", "{{red}}", "{{green}}", "{{yellow}}",
-			"{{purple}}", "{{pink}}", "{{cyan}}", "{{ansi_white}}",
-			"{{ansi_bright_black}}", "{{red}}", "{{green}}", "{{yellow}}",
-			"{{purple}}", "{{pink}}", "{{cyan}}", "{{ansi_bright_white}}",
+			"{{ansi_black}}", "{{ansi_red}}", "{{ansi_green}}", "{{ansi_yellow}}",
+			"{{ansi_blue}}", "{{ansi_magenta}}", "{{ansi_cyan}}", "{{ansi_white}}",
+			"{{ansi_bright_black}}", "{{ansi_bright_red}}", "{{ansi_bright_green}}", "{{ansi_bright_yellow}}",
+			"{{ansi_bright_blue}}", "{{ansi_bright_magenta}}", "{{ansi_bright_cyan}}", "{{ansi_bright_white}}",
 		},
 	},

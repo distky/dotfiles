@@ -72,7 +72,7 @@ local test = { class = "a.CartTest", method = "adds" }
 
 project({ "mvnw", "shop/cart/pom.xml" })
 local argv, cwd, port = assert(tests.command(ws, top, test, 20001))
-check("maven", { argv[2], argv[3], argv[4], #argv, cwd }, { "mvnw", "test", "-Dtest=a.CartTest#adds", 5, top })
+check("maven", { argv[2], argv[3], argv[4], #argv, cwd }, { "mvnw", "test", "-Dtest=a.CartTest#adds", 6, top })
 check("maven waits on the given port", { argv[5]:match(":(%d+)$"), port }, { "20001", 20001 })
 argv, cwd = assert(tests.command(ws, top .. "/shop/cart", test, 20001))
 check("maven module", { argv[6], argv[7], argv[8], cwd }, { "-pl", "shop/cart", "-am", top })

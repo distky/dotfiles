@@ -34,6 +34,12 @@ local js_debug = {
 	},
 }
 
+-- Programs print no colors when their output isn't a terminal, unless told to.
+-- Bun's adapter does this by itself. js-debug also needs outputCapture = "std" to
+-- pass on what a terminal would show: by default it takes only console.log and the
+-- like, without the colors of objects, and drops writes to process.stdout.
+local COLOR = not vim.env.NO_COLOR and { FORCE_COLOR = "1" } or nil
+
 local BUN_DEBUG = vim.fs.joinpath(vim.fn.stdpath("config"), "bun-debug")
 local bun = {
 	type = "executable",
@@ -112,6 +118,8 @@ function M.configurations(bufnr)
 				runtimeExecutable = runner,
 				runtimeArgs = { "run", script.name },
 				cwd = dir,
+				env = COLOR,
+				outputCapture = "std",
 				console = "internalConsole",
 				skipFiles = SKIP,
 			})
@@ -139,6 +147,8 @@ function M.configurations(bufnr)
 			name = "Node: this file, " .. file,
 			program = path,
 			cwd = dir,
+			env = COLOR,
+			outputCapture = "std",
 			console = "internalConsole",
 			skipFiles = SKIP,
 		})

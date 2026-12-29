@@ -16,9 +16,10 @@
 # ink_* say what a color means in code; the meanings and what they default to are
 # INK in themes/render.py. A value is a hex color or the name of a role.
 #
-# ansi_* are the terminal's black/white slots (0, 7, 8, 15). The colored
-# slots 1-6 and their bright twins 9-14 are the base accents. ansi_white is fg
-# in both appearances: programs print plain text in it.
+# ansi_* are the terminal's black/white slots (0, 7, 8, 15). ansi_white is fg in
+# both appearances: programs print plain text in it. The colored slots 1-6 and
+# their bright twins 9-14 are the base accents, unless the palette sets them:
+# ANSI in themes/render.py names them, and `shine`, which shimmers mix toward.
 
 [dark]
 name = "Catppuccin Mocha"

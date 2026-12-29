@@ -36,6 +36,13 @@ palette = 134=#D9DCE3
 palette = 135=#C4C7D2
 palette = 136=#F2F4F7
 palette = 137=#EEE2F0
+palette = 138=#D20F39
+palette = 139=#40A02B
+palette = 140=#DF8E1D
+palette = 141=#8839EF
+palette = 142=#EA76CB
+palette = 143=#179299
+palette = 144=#7C7F93
 background = EFF1F5
 foreground = 4C4F69
 cursor-color = 179299

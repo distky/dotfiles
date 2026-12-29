@@ -1,31 +1,31 @@
 palette = 0={{ansi_black|lower}}
-palette = 1={{red}}
-palette = 2={{green}}
-palette = 3={{yellow}}
-palette = 4={{purple}}
-palette = 5={{pink}}
-palette = 6={{cyan}}
+palette = 1={{ansi_red}}
+palette = 2={{ansi_green}}
+palette = 3={{ansi_yellow}}
+palette = 4={{ansi_blue}}
+palette = 5={{ansi_magenta}}
+palette = 6={{ansi_cyan}}
 palette = 7={{ansi_white}}
 palette = 8={{ansi_bright_black}}
-palette = 9={{red}}
-palette = 10={{green}}
-palette = 11={{yellow}}
-palette = 12={{purple}}
-palette = 13={{pink}}
-palette = 14={{cyan}}
+palette = 9={{ansi_bright_red}}
+palette = 10={{ansi_bright_green}}
+palette = 11={{ansi_bright_yellow}}
+palette = 12={{ansi_bright_blue}}
+palette = 13={{ansi_bright_magenta}}
+palette = 14={{ansi_bright_cyan}}
 palette = 15={{ansi_bright_white}}
 # Extra slots for Claude Code's palette-auto theme (ClaudeAuto in themes/render.py)
 palette = 89={{bg}}
 palette = 90={{selection}}
 palette = 91={{orange}}
-palette = 92={{mix(purple, ansi_bright_white, 0.2)}}
-palette = 93={{mix(cyan, ansi_bright_white, 0.2)}}
-palette = 95={{mix(comment, ansi_bright_white, 0.2)}}
-palette = 96={{mix(orange, ansi_bright_white, 0.2)}}
-palette = 97={{mix(green, ansi_bright_white, 0.2)}}
-palette = 98={{mix(yellow, ansi_bright_white, 0.2)}}
-palette = 125={{mix(red, ansi_bright_white, 0.2)}}
-palette = 126={{mix(pink, ansi_bright_white, 0.2)}}
+palette = 92={{mix(purple, shine, 0.2)}}
+palette = 93={{mix(cyan, shine, 0.2)}}
+palette = 95={{mix(comment, shine, 0.2)}}
+palette = 96={{mix(orange, shine, 0.2)}}
+palette = 97={{mix(green, shine, 0.2)}}
+palette = 98={{mix(yellow, shine, 0.2)}}
+palette = 125={{mix(red, shine, 0.2)}}
+palette = 126={{mix(pink, shine, 0.2)}}
 palette = 127={{mix(bg, green, 0.2)}}
 palette = 128={{mix(bg, green, 0.1)}}
 palette = 129={{mix(bg, green, 0.35)}}
@@ -36,6 +36,13 @@ palette = 134={{mix(bg, selection, 0.43)}}
 palette = 135={{mix(bg, selection, 0.85)}}
 palette = 136={{mix(bg, void, 0.18)}}
 palette = 137={{mix(bg, pink, 0.12)}}
+palette = 138={{red}}
+palette = 139={{green}}
+palette = 140={{yellow}}
+palette = 141={{purple}}
+palette = 142={{pink}}
+palette = 143={{cyan}}
+palette = 144={{comment}}
 background = {{bg|bare}}
 foreground = {{fg|bare}}
 cursor-color = {{cyan|bare}}

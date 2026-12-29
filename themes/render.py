@@ -22,6 +22,10 @@ current.toml, the one in use on this machine, which git ignores and which may be
 missing. Rendered files, and the configs that load them, are named by slug or
 label, so moving a link and rendering again is all it takes to change palettes.
 
+A palette whose makers publish their own theme for a tool can use that instead
+of our template: themes/official/<palette file's name>/ holds it, unchanged. A
+private palette's is in a folder of that name beside the palette file.
+
 Rendered files are committed as plain chezmoi `dot_*` files, so chezmoi still
 copies everything verbatim. On disk they have the palette in use; the git filter
 gives git the committed palette's version instead.
@@ -48,6 +52,8 @@ except ModuleNotFoundError:  # Python < 3.11 (stock macOS python3 is 3.9)
 THEMES = Path(__file__).resolve().parent
 REPO = THEMES.parent
 TEMPLATES = THEMES / "templates"
+# Where a palette's official themes are, by the folder that holds the palette
+OFFICIAL = {THEMES / "palettes": THEMES / "official"}
 COMMITTED = THEMES / "palette.toml"
 CURRENT = THEMES / "current.toml"
 
@@ -79,8 +85,9 @@ def mix(a: Color, b: Color, t: float) -> Color:
     return Color(ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b))
 
 
-# `italic = "func"` draws functions in italic
-TEXT_KEYS = ("name", "italic")
+# `italic = "func"` draws functions in italic; `zed` is the theme's name in the
+# palette's official Zed file, when it isn't `name`
+TEXT_KEYS = ("name", "italic", "zed")
 
 # What a color means in code and in Neovim's interface: ink_<meaning>. Each one
 # defaults to another role; a palette whose own theme maps them differently sets
@@ -147,6 +154,26 @@ INK = {
 }
 
 
+# The terminal's colored slots, 1-6 and their bright twins 9-14, and the color that
+# shimmers and light tints mix toward. A palette whose makers give the terminal its
+# own colors sets them; the black and white slots (0, 7, 8, 15) are always in its file.
+ANSI = {
+    "ansi_red": "red",
+    "ansi_green": "green",
+    "ansi_yellow": "yellow",
+    "ansi_blue": "purple",
+    "ansi_magenta": "pink",
+    "ansi_cyan": "cyan",
+    "ansi_bright_red": "ansi_red",
+    "ansi_bright_green": "ansi_green",
+    "ansi_bright_yellow": "ansi_yellow",
+    "ansi_bright_blue": "ansi_blue",
+    "ansi_bright_magenta": "ansi_magenta",
+    "ansi_bright_cyan": "ansi_cyan",
+    "shine": "ansi_bright_white",  # not when bright white is dark, in a light table
+}
+
+
 def parse_toml(text: str) -> dict[str, dict[str, str]]:
     """The subset palette.toml uses: [tables] of `key = "string"` lines."""
     if tomllib:
@@ -173,6 +200,7 @@ def in_use() -> Path:
 def load_palette(path: Path) -> dict[str, dict[str, object]]:
     raw = parse_toml(path.read_text())
     palette = {}
+    file = path.resolve()
     if set(raw) != {DARK, LIGHT}:
         raise TemplateError(f"palette.toml: expected [{DARK}] and [{LIGHT}], found {sorted(raw)}")
     for appearance, table in raw.items():
@@ -181,11 +209,13 @@ def load_palette(path: Path) -> dict[str, dict[str, object]]:
             "slug": f"palette-{appearance}",
             "label": f"Palette {appearance.title()}",
             "italic": "",
+            "zed": table.get("name", ""),
+            "official": OFFICIAL.get(file.parent, file.parent) / file.stem,
         }
         for key in table:
             if key.startswith("ink_") and key not in INK:
                 raise TemplateError(f"{path.name}: unknown meaning {key!r}")
-        table = {**INK, **table}
+        table = {**INK, **ANSI, **table}
         for key, value in table.items():
             seen = {key}
             while key not in TEXT_KEYS and not value.startswith("#"):
@@ -319,6 +349,34 @@ class Joined:
 
 
 @dataclass
+class OfficialZed:
+    """The palette's official Zed theme, or `ours` when it has none.
+
+    A Zed theme file holds several themes; each appearance takes the one with the
+    palette's `zed` name (or `name`) and gets our label, which Zed's settings select.
+    Colors written without their # get it, because Zed can't read them otherwise.
+    """
+
+    ours: Joined
+
+    def render(self, palette) -> dict[str, str]:
+        path = palette[DARK]["official"] / "zed.json"
+        if not path.exists():
+            return self.ours.render(palette)
+        text = re.sub(r'(:\s*")((?:[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})")', r"\1#\2", path.read_text())
+        family = json.loads(text)
+        found = {theme["name"]: theme for theme in family["themes"]}
+        themes = []
+        for appearance in self.ours.order:
+            name, label = palette[appearance]["zed"], palette[appearance]["label"]
+            if name not in found:
+                raise TemplateError(f"{path.relative_to(REPO)} has no theme {name!r}; it has {', '.join(found)}")
+            themes.append({**found[name], "name": label})
+        family = {**family, "name": "Palette", "themes": themes}
+        return {self.ours.output: json.dumps(family, indent=2, ensure_ascii=False) + "\n"}
+
+
+@dataclass
 class Block:
     """Every appearance rendered from `item`, replacing only the lines between
     two marker lines in an otherwise hand-edited file."""
@@ -413,7 +471,7 @@ TARGETS = [
     Each("btop.theme", both("dot_config/btop/themes/palette-{}.theme")),
     Each("yazi-flavor.toml", both("dot_config/yazi/flavors/palette-{}.yazi/flavor.toml")),
     Each("zellij.kdl", both("dot_config/zellij/themes/palette-{}.kdl")),
-    Joined("zed-theme.json", "zed.json", "dot_config/zed/themes/palette.json", sep=",\n"),
+    OfficialZed(Joined("zed-theme.json", "zed.json", "dot_config/zed/themes/palette.json", sep=",\n")),
     Block("herdr.toml", "dot_config/herdr/config.toml", sep="\n"),
     Block("lazygit.yml", "dot_config/lazygit/config.yml",
           begin="  # BEGIN_RENDERED_THEME (themes/render.py, do not edit)", end="  # END_RENDERED_THEME"),

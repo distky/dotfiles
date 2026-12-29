@@ -152,6 +152,10 @@ _Avoid_: mode, variant
 One tool's config file under `themes/templates/` with each color written as a palette role or `mix()` expression. The adapter between the palette and one tool's file format; it never contains hex.
 _Avoid_: theme file (ambiguous with the rendered output)
 
+**Official theme**:
+A tool's theme published by the palette's own makers, kept unchanged in `themes/official/` (a private palette's beside its file) and used in place of our theme template for that palette. Zed's Catppuccin is one.
+_Avoid_: upstream theme, vendored theme
+
 **Rendered theme**:
 A committed `dot_*` file produced by `themes/render.py` from a theme template for one appearance (or all appearances joined into one file). On disk it has the palette in use; git stores it in the committed palette. Edited only by rendering.
 _Avoid_: generated config, built theme
