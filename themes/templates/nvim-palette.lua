@@ -36,6 +36,16 @@
 			component = "{{ink_component}}",
 			tag_attribute = "{{ink_tag_attribute}}",
 			tag_delimiter = "{{ink_tag_delimiter}}",
+			css_property = "{{ink_css_property}}",
+			css_variable = "{{ink_css_variable}}",
+			css_argument = "{{ink_css_argument}}",
+			css_function = "{{ink_css_function}}",
+			css_value = "{{ink_css_value}}",
+			css_operator = "{{ink_css_operator}}",
+			css_selector = "{{ink_css_selector}}",
+			css_selector_mark = "{{ink_css_selector_mark}}",
+			css_pseudo = "{{ink_css_pseudo}}",
+			css_pseudo_mark = "{{ink_css_pseudo_mark}}",
 			markup = "{{ink_markup}}",
 			strong = "{{ink_strong}}",
 			emphasis = "{{ink_emphasis}}",
@@ -63,7 +73,7 @@
 			command = "{{ink_command}}",
 			terminal = "{{ink_terminal}}",
 		},
-		-- "func" when functions are italic
+		-- "css" when CSS's selectors are italic, "func" when functions are
 		italic = "{{italic}}",
 		-- markdown headings, H1..H6
 		heading = {

@@ -134,5 +134,61 @@ for _, appearance in ipairs({ "dark", "light" }) do
 	check(appearance .. ": staged signs are muted but visible", lost, {})
 end
 
+-- CSS: the parts VS Code tells apart, each with its meaning (after/queries/css)
+if not pcall(vim.treesitter.language.add, "css") then
+	vim.opt.rtp:append(vim.fn.stdpath("data") .. "/site")
+end
+vim.opt.rtp:append(lazy .. "nvim-treesitter/runtime")
+-- The deployed copy's queries would hide a mistake in these
+vim.opt.rtp:remove({ vim.fn.stdpath("config"), vim.fn.stdpath("config") .. "/after" })
+vim.opt.rtp:append(repo .. "/dot_config/nvim/after")
+if pcall(vim.treesitter.language.add, "css") and vim.uv.fs_stat(lazy .. "nvim-treesitter/runtime/queries/css") then
+	local css = {
+		{ ".card#main[type=text]:hover > a {", {
+			card = "css_selector", ["."] = "css_selector_mark", main = "css_selector", ["#"] = "css_selector_mark", type = "css_selector",
+			text = "string", hover = "css_pseudo", [":"] = "css_pseudo_mark", [">"] = "css_operator", ["a {"] = "tag",
+		} },
+		{ "  --gap: 1px;", { ["--gap"] = "css_variable", ["1"] = "constant", px = "keyword" } },
+		{ "  width: calc(var(--gap) * 2);", { width = "css_property", [":"] = "css_operator", calc = "css_function", ["--gap"] = "css_argument" } },
+		{ "  display: flex;", { flex = "css_value" } },
+		{ "  color: #ff8800;", { ["#"] = "css_value", ff8800 = "css_value" } },
+		{ "}" },
+		{ "li:nth-child(odd) { all: unset }", { li = "tag", ["nth-child"] = "css_pseudo", odd = "constant" } },
+		{ "@keyframes fade { from { top: 0 } }", { fade = "parameter", top = "css_property" } },
+		{ "@layer base;", { base = "parameter" } },
+	}
+	local lines = vim.tbl_map(function(line)
+		return line[1]
+	end, css)
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+	vim.treesitter.start(0, "css")
+	vim.treesitter.get_parser(0, "css"):parse(true)
+	for _, appearance in ipairs({ "dark", "light" }) do
+		vim.o.background = appearance
+		vim.cmd.colorscheme("palette")
+		local ink, wrong = require("distky.palette")[appearance].ink, {}
+		for row, line in ipairs(css) do
+			for text, meaning in pairs(line[2] or {}) do
+				local col = line[1]:find(text, 1, true) - 1
+				local fg
+				for _, capture in ipairs(vim.treesitter.get_captures_at_pos(0, row - 1, col)) do
+					-- A capture without a group of its own takes its parent's
+					local name = "@" .. capture.capture .. ".css"
+					local group = hl(name)
+					while not next(group) and name:find("%.") do
+						name = name:match("^(.*)%.")
+						group = hl(name)
+					end
+					fg = group.fg or fg
+				end
+				if fg ~= tonumber(ink[meaning]:sub(2), 16) then
+					table.insert(wrong, ("%s: %s"):format(line[1], text))
+				end
+			end
+		end
+		check(appearance .. ": CSS follows the palette's own mapping", wrong, {})
+	end
+end
+
 print(string.format("%d passed, %d failed", passed, failures))
 os.exit(failures == 0 and 0 or 1)

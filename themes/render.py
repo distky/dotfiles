@@ -85,7 +85,8 @@ def mix(a: Color, b: Color, t: float) -> Color:
     return Color(ch(a.r, b.r), ch(a.g, b.g), ch(a.b, b.b))
 
 
-# `italic = "func"` draws functions in italic; `zed` is the theme's name in the
+# `italic` says what is drawn in italic besides what always is: "css", CSS's
+# selectors (the default), or "func", functions; `zed` is the theme's name in the
 # palette's official Zed file, when it isn't `name`
 TEXT_KEYS = ("name", "italic", "zed")
 
@@ -116,6 +117,17 @@ INK = {
     "ink_component": "ink_type",  # <Button>, as where it is imported
     "ink_tag_attribute": "ink_func",
     "ink_tag_delimiter": "ink_punctuation",
+    # CSS, where VS Code's themes have a mapping of their own
+    "ink_css_property": "cyan",
+    "ink_css_variable": "fg",  # --gap, where it is set
+    "ink_css_argument": "fg",  # --gap, in var()
+    "ink_css_function": "ink_type",
+    "ink_css_value": "ink_constant",  # flex, red, #abc
+    "ink_css_operator": "ink_operator",  # the colon, >, and
+    "ink_css_selector": "ink_tag_attribute",  # .card, #main, [open]
+    "ink_css_selector_mark": "ink_css_selector",  # their . and #
+    "ink_css_pseudo": "ink_css_selector",  # :hover
+    "ink_css_pseudo_mark": "ink_css_operator",  # its colon
     "ink_markup": "orange",  # prose marked in a way that has no color below
     "ink_strong": "orange",
     "ink_emphasis": "fg",
@@ -208,7 +220,7 @@ def load_palette(path: Path) -> dict[str, dict[str, object]]:
             "appearance": appearance,
             "slug": f"palette-{appearance}",
             "label": f"Palette {appearance.title()}",
-            "italic": "",
+            "italic": "css",
             "zed": table.get("name", ""),
             "official": OFFICIAL.get(file.parent, file.parent) / file.stem,
         }

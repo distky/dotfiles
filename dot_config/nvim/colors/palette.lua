@@ -107,6 +107,22 @@ local groups = {
 	["@type.builtin"] = { fg = ink.type_builtin, italic = true },
 	["@module.builtin"] = { fg = ink.module, italic = true },
 
+	-- CSS, also in Svelte's <style>; see after/queries
+	["@property.css"] = { fg = ink.css_property },
+	["@property.vendor.css"] = { fg = ink.css_property, italic = true },
+	["@variable.definition.css"] = { fg = ink.css_variable },
+	["@variable.argument.css"] = { fg = ink.css_argument },
+	["@function.css"] = { fg = ink.css_function, italic = palette.italic == "func" },
+	["@constant.builtin.css"] = { fg = ink.css_value },
+	["@operator.css"] = { fg = ink.css_operator },
+	["@keyword.operator.css"] = "@operator.css",
+	["@type.css"] = { fg = ink.css_selector, italic = palette.italic == "css" },
+	["@constant.css"] = "@type.css",
+	["@tag.attribute.css"] = "@type.css",
+	["@attribute.css"] = { fg = ink.css_pseudo, italic = palette.italic == "css" },
+	["@punctuation.selector.css"] = { fg = ink.css_selector_mark },
+	["@punctuation.pseudo.css"] = { fg = ink.css_pseudo_mark },
+
 	-- Prose
 	["@markup"] = { fg = ink.markup },
 	["@markup.strong"] = { fg = ink.strong, bold = true },

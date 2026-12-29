@@ -39,6 +39,16 @@ return {
 			component = "#F5C2E7",
 			tag_attribute = "#F9E2AF",
 			tag_delimiter = "#94E2D5",
+			css_property = "#89B4FA",
+			css_variable = "#89B4FA",
+			css_argument = "#EBA0AC",
+			css_function = "#89B4FA",
+			css_value = "#CDD6F4",
+			css_operator = "#94E2D5",
+			css_selector = "#F9E2AF",
+			css_selector_mark = "#9399B2",
+			css_pseudo = "#94E2D5",
+			css_pseudo_mark = "#9399B2",
 			markup = "#CDD6F4",
 			strong = "#F38BA8",
 			emphasis = "#F38BA8",
@@ -66,7 +76,7 @@ return {
 			command = "#FAB387",
 			terminal = "#A6E3A1",
 		},
-		-- "func" when functions are italic
+		-- "css" when CSS's selectors are italic, "func" when functions are
 		italic = "func",
 		-- markdown headings, H1..H6
 		heading = {
@@ -150,6 +160,16 @@ return {
 			component = "#EA76CB",
 			tag_attribute = "#DF8E1D",
 			tag_delimiter = "#179299",
+			css_property = "#1E66F5",
+			css_variable = "#1E66F5",
+			css_argument = "#E64553",
+			css_function = "#1E66F5",
+			css_value = "#4C4F69",
+			css_operator = "#179299",
+			css_selector = "#DF8E1D",
+			css_selector_mark = "#7C7F93",
+			css_pseudo = "#179299",
+			css_pseudo_mark = "#7C7F93",
 			markup = "#4C4F69",
 			strong = "#D20F39",
 			emphasis = "#D20F39",
@@ -177,7 +197,7 @@ return {
 			command = "#FE640B",
 			terminal = "#40A02B",
 		},
-		-- "func" when functions are italic
+		-- "css" when CSS's selectors are italic, "func" when functions are
 		italic = "func",
 		-- markdown headings, H1..H6
 		heading = {
