@@ -66,7 +66,7 @@ palette catppuccin   # or name it
 
 `palette` works in any folder; `just palette` does the same inside this repo.
 
-This renders the themes, applies them, rebuilds bat's cache and reloads kitty, tmux and herdr. Reload Ghostty's config and restart Neovim yourself. Git doesn't see a switch: it compares the themes in the committed palette. After pulling theme changes with another palette in use, run `just render` before `chezmoi apply`. To add a palette, copy a file in `themes/palettes/` and change its names and colors. On a new machine, run `bat cache --build` once so bat finds its themes.
+This renders the themes, applies them, rebuilds bat's cache and reloads kitty, tmux and herdr. Running Neovims take the new colors by themselves, without disturbing what runs in them. Reload Ghostty's config yourself. Git doesn't see a switch: it compares the themes in the committed palette. After pulling theme changes with another palette in use, run `just render` before `chezmoi apply`. To add a palette, copy a file in `themes/palettes/` and change its names and colors. On a new machine, run `bat cache --build` once so bat finds its themes.
 
 ## Prerequisites
 

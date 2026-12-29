@@ -175,7 +175,7 @@ def main(argv: list[str]) -> int:
     except SwitchError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    print(f"Switched to {name}. Reload Ghostty's config, and restart Neovim and anything else that still has the old colors.")
+    print(f"Switched to {name}. Restart anything that still has the old colors.")
     return 0
 
 
