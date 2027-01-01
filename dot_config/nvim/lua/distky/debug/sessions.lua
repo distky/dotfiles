@@ -4,7 +4,7 @@
 -- keys act on and the panel shows.
 local M = {}
 
-local output = require("distky.debug_output")
+local output = require("distky.debug.output")
 
 local function dap()
 	return require("dap")

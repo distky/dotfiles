@@ -177,7 +177,7 @@ local runs = {} -- run id -> { job, text, session, stopped }
 
 local function append(run, text)
 	if run.session then
-		require("distky.debug_output").append(run.session, text)
+		require("distky.debug.output").append(run.session, text)
 	else
 		run.text = run.text .. text
 	end
@@ -186,7 +186,7 @@ end
 local function show_failure(text)
 	vim.cmd("botright 15new")
 	vim.bo.buftype, vim.bo.bufhidden = "nofile", "wipe"
-	require("distky.ansi").fill(0, vim.trim(text))
+	require("distky.debug.ansi").fill(0, vim.trim(text))
 	vim.bo.modifiable = false
 	vim.cmd("normal! G")
 end
@@ -201,7 +201,7 @@ local function listen()
 		end
 	end
 	-- Detaching would let the test run on to its end, database writes included.
-	require("distky.debug_sessions").enders.java_tests = function(session)
+	require("distky.debug.sessions").enders.java_tests = function(session)
 		local run = runs[session.config.javaTestRun]
 		if run and not run.stopped then
 			run.stopped = true

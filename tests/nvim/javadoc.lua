@@ -1,11 +1,11 @@
--- Examples in Java hovers (languages/java/javadoc.lua, lsp_hover.lua).
+-- Examples in Java hovers (languages/java/javadoc.lua, lsp/hover.lua).
 -- Run from the repo root:  nvim --headless -l tests/nvim/javadoc.lua
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 vim.opt.rtp:prepend(repo .. "/dot_config/nvim")
 package.path = repo .. "/dot_config/nvim/lua/?.lua;" .. package.path
 
 local label = require("distky.languages.java.javadoc").label_examples
-local hover = require("distky.lsp_hover")
+local hover = require("distky.lsp.hover")
 
 local failures, passed = 0, 0
 local function check(name, got, want)

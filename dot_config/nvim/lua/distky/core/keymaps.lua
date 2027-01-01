@@ -31,6 +31,68 @@ keymap.set("n", "<leader>mw", "zq*gv", { remap = true, desc = "Multicursor on wo
 keymap.set("n", "<leader>+", "<C-a>", { desc = "Increment number" }) -- increment
 keymap.set("n", "<leader>-", "<C-x>", { desc = "Decrement number" }) -- decrement
 
+-- move the current line or the selected ones, as far as the file goes, and reindent.
+-- `:move` and `=` leave the registers, and so the clipboard, alone
+local function move_lines(direction)
+	local count = vim.v.count1
+	local visual = vim.fn.mode():find("^[vV\22]") ~= nil
+	local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+	local first, last = row, row
+	if visual then
+		local other = vim.fn.line("v")
+		first, last = math.min(row, other), math.max(row, other)
+		vim.cmd("normal! \27") -- sets '< and '>, for gv below
+	end
+	-- the line to put them after
+	local stay = direction > 0 and last or first - 1
+	local target = math.max(0, math.min(vim.fn.line("$"), stay + direction * count))
+	if target ~= stay and vim.bo.modifiable then
+		vim.cmd(("silent %d,%dmove %d"):format(first, last, target))
+		local shift = target - stay
+		local indent = vim.fn.indent(row + shift)
+		-- without indent rules `=` would indent prose as if it were C
+		if vim.bo.indentexpr ~= "" or vim.bo.cindent or vim.bo.lisp then
+			vim.cmd(("silent keepjumps normal! %dG=%dG"):format(first + shift, last + shift))
+		end
+		col = math.max(0, col + vim.fn.indent(row + shift) - indent)
+		row = row + shift
+	end
+	if visual then
+		vim.cmd("normal! gv")
+	else
+		vim.api.nvim_win_set_cursor(0, { row, col })
+	end
+end
+keymap.set({ "n", "i", "x" }, "<A-j>", function()
+	move_lines(1)
+end, { desc = "Move line or selection down" })
+keymap.set({ "n", "i", "x" }, "<A-k>", function()
+	move_lines(-1)
+end, { desc = "Move line or selection up" })
+
+-- keep the selection to indent again
+keymap.set("x", "<", "<gv", { desc = "Indent left and reselect" })
+keymap.set("x", ">", ">gv", { desc = "Indent right and reselect" })
+
+-- next/previous error, past the warnings that ]d / [d stop at (their float opens here
+-- too: jump.on_jump in plugins/lsp/lspconfig.lua)
+local function jump_to_error(count)
+	return function()
+		vim.diagnostic.jump({ count = count, severity = vim.diagnostic.severity.ERROR })
+	end
+end
+keymap.set("n", "]e", jump_to_error(1), { desc = "Go to next error" })
+keymap.set("n", "[e", jump_to_error(-1), { desc = "Go to previous error" })
+
+-- close the file but keep its split; asks first if it has unsaved changes
+keymap.set("n", "<leader>q", function()
+	-- not the file tree, a terminal or a panel: those are no files
+	if vim.bo.buftype ~= "nofile" and vim.bo.buftype ~= "terminal" and vim.bo.buftype ~= "prompt" then
+		-- silent: after "Yes", the message of the write would wait for an Enter
+		vim.cmd("silent lua Snacks.bufdelete()")
+	end
+end, { desc = "Close file, keep split" })
+
 -- window management
 keymap.set("n", "<leader>sv", "<C-w>v", { desc = "Split window vertically" }) -- split window vertically
 keymap.set("n", "<leader>sh", "<C-w>s", { desc = "Split window horizontally" }) -- split window horizontally
@@ -44,7 +106,7 @@ keymap.set("n", "<leader>tp", "<cmd>tabp<CR>", { desc = "Go to previous tab" }) 
 keymap.set("n", "<leader>tf", "<cmd>tabnew %<CR>", { desc = "Open current buffer in new tab" }) --  move current buffer to new tab
 
 
--- notes (vault and daily notes: lua/distky/notes.lua; links and backlinks come
+-- notes (vault and daily notes: lua/distky/notes/init.lua; links and backlinks come
 -- from markdown-oxide: gd follows a link, gR lists backlinks, K previews)
 local function notes(fn, ...)
 	local args = { ... }

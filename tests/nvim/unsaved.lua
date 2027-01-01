@@ -61,6 +61,15 @@ check("and says why", (notes[1] or ""):find("E141") ~= nil, true)
 check("discards when told to", press("<leader>wr", "Discard the edits and load a session"), { 1, question })
 vim.bo.modified = false
 
+vim.o.confirm = true
+vim.cmd.edit(tmp .. "/a.txt")
+vim.bo.readonly = true
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "read-only" })
+check("a read-only file fails, with no question from 'confirm'", press("<leader>wf", "Save all and load a session"), { 0, question })
+check("and says why", (notes[1] or ""):find("E45") ~= nil, true)
+check("'confirm' is back on", vim.o.confirm, true)
+vim.bo.modified = false
+
 vim.cmd.enew()
 local job = vim.fn.jobstart({ "sleep", "30" }, { term = true })
 check("asks about a terminal", press("<leader>wf", "Cancel"), { 0, "This Neovim has 1 running terminal:" })

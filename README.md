@@ -55,6 +55,8 @@ lazy.nvim installs itself and the plugins the first time Neovim opens. For Rust,
 rustup component add rust-analyzer rustfmt clippy
 ```
 
+`<leader>wa` keeps a Neovim as a live session, which runs on when you leave it (`<leader>wd`) or close its terminal; `nvl` in the shell attaches to it again. On macOS 27 and later, quitting a terminal app also stops everything started from it, live sessions included, unless the app may run in the background. Turn on each terminal you use under System Settings → General → Login Items & Extensions → Background App Activity.
+
 ### Theme
 
 Every color comes from one palette, `themes/palette.toml`, with a dark and a light appearance; [PALETTE.md](PALETTE.md) shows it. `just render` renders it into a theme for each tool: bat, btop, Claude Code, Ghostty, herdr, kitty, lazygit, Neovim, tmux, yazi, Zed and zellij. `themes/palette.toml` is a link to one of the palettes in `themes/palettes/`; `themes/current.toml`, which git ignores, links to another one if you switch on this machine. With Catppuccin, Zed uses [Catppuccin's own theme](https://github.com/catppuccin/zed) (MIT) instead of a rendered template.

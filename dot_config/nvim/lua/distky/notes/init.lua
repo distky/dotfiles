@@ -27,12 +27,12 @@
 --
 -- Daily notes are <vault>/daily/<%Y-%m-%d>.md; the folder and format mirror
 -- dot_config/moxide/settings.toml, which the server reads.
--- What a note contains when it is new is note_format.lua's; how a task's
--- deadline, repeat and clock are written is note_tasks.lua's.
+-- What a note contains when it is new is notes/format.lua's; how a task's
+-- deadline, repeat and clock are written is notes/tasks.lua's.
 local M = {}
 
-local format = require("distky.note_format")
-local tasks = require("distky.note_tasks")
+local format = require("distky.notes.format")
+local tasks = require("distky.notes.tasks")
 
 local DAILY_DIR = "daily"
 local DAILY_FORMAT = "%Y-%m-%d"

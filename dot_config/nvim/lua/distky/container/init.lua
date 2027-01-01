@@ -15,7 +15,7 @@
 -- folders, including .git/config and .git/hooks, which the host's git obeys.
 local workspaces = require("distky.container.workspaces")
 local server = require("distky.container.server")
-local idle = require("distky.lsp_idle")
+local idle = require("distky.lsp.idle")
 local terminal = require("distky.container.terminal")
 
 local MEMORY = "6g"
@@ -529,7 +529,7 @@ function M.setup()
 			local ws = M.workspace(path)
 			if not ws then
 				-- a config file alone doesn't say that this is a Java project
-				if not hinted and vim.bo[ev.buf].filetype == "java" then
+				if not hinted and vim.bo[ev.buf].filetype == "java" and not require("distky.scratch").owns(path) then
 					hinted = true
 					notify(
 						"This Java file is in no workspace. :Container add <folder> runs its project in a container."

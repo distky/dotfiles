@@ -1,5 +1,5 @@
 # markdown-oxide settings, read for every vault (~/.config/moxide/settings.toml).
-# The daily-note keys must match lua/distky/notes.lua, which opens and appends
+# The daily-note keys must match lua/distky/notes/init.lua, which opens and appends
 # to the same files the server's Today/Tomorrow/Yesterday commands create.
 
 # chrono strftime format of a daily note's file name (and of its [[link]])

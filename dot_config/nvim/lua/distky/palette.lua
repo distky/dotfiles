@@ -89,6 +89,13 @@ return {
 		black = "#14141F",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "#303042",
+		-- inlay hints: text that isn't in the file, so on a tint and not like a comment
+		inlay = {
+			fg = "#7F849C",
+			bg = "#313953",
+		},
+		-- code faded around the block at the cursor: fainter than a comment, still readable
+		dim = "#515367",
 		-- search matches, behind the text's own colors
 		search = "#334454",
 		-- the match the cursor is on
@@ -210,6 +217,13 @@ return {
 		black = "#E1E3E6",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "#D8DBE3",
+		-- inlay hints: text that isn't in the file, so on a tint and not like a comment
+		inlay = {
+			fg = "#72758B",
+			bg = "#C9D8F5",
+		},
+		-- code faded around the block at the cursor: fainter than a comment, still readable
+		dim = "#A4A7B5",
 		-- search matches, behind the text's own colors
 		search = "#C0E2F2",
 		-- the match the cursor is on

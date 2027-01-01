@@ -1,5 +1,5 @@
 -- Tasks in a note: checkboxes with a deadline, a repeat and tracked time, all
--- kept as text in the note. Works on lists of lines only; notes.lua saves them.
+-- kept as text in the note. Works on lists of lines only; notes/init.lua saves them.
 --
 --   - [ ] Withdraw cash @2026-12-30        deadline
 --   - [ ] Pay rent @2027-01-01+1m          repeats: +N and d, w, m or y

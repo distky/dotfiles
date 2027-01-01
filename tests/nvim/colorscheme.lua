@@ -37,7 +37,7 @@ local themed = {
 	"DiffText", "FlashLabel", "GitSignsAddLn", "GitSignsChangeLn", "GitSignsDeleteLn", "LspInlayHint", "MasonBackdrop",
 	"MasonHeader", "MasonHeaderSecondary", "MasonHighlight", "MasonHighlightBlock", "MasonHighlightBlockBold",
 	"MasonHighlightBlockBoldSecondary", "MasonHighlightBlockSecondary", "MasonHighlightSecondary", "MasonMuted",
-	"MasonMutedBlock", "MasonMutedBlockBold", "ModeMsg", "MoreMsg", "OkMsg", "Removed", "WinBar", "WinBarNC",
+	"MasonMutedBlock", "MasonMutedBlockBold", "ModeMsg", "MoreMsg", "OkMsg", "Removed", "SnacksDim", "WinBar", "WinBarNC",
 }
 for _, sign in ipairs({ "Add", "Change", "Changedelete", "Delete", "Topdelete", "Untracked" }) do
 	for _, part in ipairs({ "", "Nr", "Cul", "Ln" }) do
@@ -81,6 +81,10 @@ for _, appearance in ipairs({ "dark", "light" }) do
 	end
 	check(appearance .. ": every group takes its colors from the palette", foreign, {})
 
+	local dim, comment = hl("SnacksDim"), hl("Comment")
+	local seen = contrast(dim.fg, bg)
+	check(appearance .. ": dimmed code is fainter than a comment, but readable", seen > 2 and seen < contrast(comment.fg, bg), true)
+
 	local faint = {}
 	for _, name in ipairs({ "Search", "CurSearch", "FlashLabel", "MasonHeader", "MasonMutedBlock", "DiffAdd", "DiffChange", "DiffDelete", "DiffText", "CursorLine" }) do
 		local group = hl(name)
@@ -108,6 +112,10 @@ for _, appearance in ipairs({ "dark", "light" }) do
 	local reference = hl("LspReferenceText")
 	check(appearance .. ": references keep the text's color", reference.fg, nil)
 	check(appearance .. ": references show on the cursor line", reference.bg ~= nil and reference.bg ~= hl("CursorLine").bg, true)
+	local hint, comment = hl("LspInlayHint"), hl("Comment")
+	check(appearance .. ": an inlay hint doesn't look like a comment", { hint.italic, hint.fg ~= comment.fg }, { nil, true })
+	check(appearance .. ": its background shows, on the cursor line too", hint.bg ~= nil and hint.bg ~= hl("CursorLine").bg, true)
+	check(appearance .. ": it reads as well as a comment", contrast(hint.fg, hint.bg) >= math.min(4.5, contrast(comment.fg, bg)), true)
 	check(appearance .. ": a changed word shows in a changed line", hl("DiffText").bg ~= hl("DiffChange").bg, true)
 
 	local headings = {}

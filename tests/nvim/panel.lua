@@ -1,4 +1,4 @@
--- The floating panel (lua/distky/panel.lua): picking a line. Its window, busy line
+-- The floating panel (lua/distky/ui/panel.lua): picking a line. Its window, busy line
 -- and closing are covered by the container panel's tests (container.lua).
 -- Run from the repo root:  nvim --headless -l tests/nvim/panel.lua
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
@@ -14,7 +14,7 @@ local function check(name, got, want)
 	print((ok and "ok    " or "FAIL  ") .. name .. (ok and "" or "  got " .. vim.inspect(got)))
 end
 
-local panel = require("distky.panel")
+local panel = require("distky.ui.panel")
 check("ages", { panel.age(5), panel.age(300), panel.age(7500) }, { "5s", "5m", "2h 5m" })
 
 vim.o.columns, vim.o.lines = 60, 40

@@ -37,7 +37,7 @@ return {
 			on_attach = require("distky.languages.java.symbols").set_keymaps,
 			on_init = function(client)
 				require("distky.languages.java.progress").on_init(client)
-				require("distky.lsp_hover").correct(client, require("distky.languages.java.javadoc").label_examples)
+				require("distky.lsp.hover").correct(client, require("distky.languages.java.javadoc").label_examples)
 			end,
 			on_exit = vim.schedule_wrap(function(_, _, client_id)
 				require("distky.languages.java.progress").on_exit(client_id)

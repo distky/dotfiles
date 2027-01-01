@@ -1,4 +1,4 @@
--- ANSI codes becoming highlights (lua/distky/ansi.lua).
+-- ANSI codes becoming highlights (lua/distky/debug/ansi.lua).
 -- Run from the repo root:  nvim --headless -l tests/nvim/ansi.lua
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 -- The runtimepath loader runs before package.path, so put the source tree first
@@ -13,7 +13,7 @@ local function check(name, got, want)
 	print((ok and "ok    " or "FAIL  ") .. name .. (ok and "" or "  got " .. vim.inspect(got)))
 end
 
-local ansi = require("distky.ansi")
+local ansi = require("distky.debug.ansi")
 local ESC = "\27"
 
 -- The text, then each highlighted part as "text=group".

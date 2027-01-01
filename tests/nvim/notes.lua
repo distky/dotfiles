@@ -1,5 +1,5 @@
 -- What new notes contain and how tags behave in frontmatter and text
--- (lua/distky/notes.lua, note_format.lua, note_tasks.lua), in a temporary vault. The rename
+-- (lua/distky/notes/init.lua, notes/format.lua, notes/tasks.lua), in a temporary vault. The rename
 -- checks use the real markdown-oxide when Mason has installed it.
 -- Run from the repo root:  nvim --headless -l tests/nvim/notes.lua
 ---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
@@ -28,7 +28,7 @@ vim.ui.input = function(_, done)
 end
 
 local notes = require("distky.notes")
-local format = require("distky.note_format")
+local format = require("distky.notes.format")
 local function file(name)
 	return vim.fn.readfile(vault .. "/" .. name)
 end
@@ -213,7 +213,7 @@ picked()
 check("tags: picking one lists its uses", listed, { "Code  see [[x#no]] (#idea/app) #1" })
 
 -- Tasks: deadlines, repeats and clocks
-local tasks = require("distky.note_tasks")
+local tasks = require("distky.notes.tasks")
 local function at(y, m, d, h, min)
 	return os.time({ year = y, month = m, day = d, hour = h or 12, min = min or 0 })
 end

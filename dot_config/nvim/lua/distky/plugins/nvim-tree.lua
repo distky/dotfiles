@@ -1,12 +1,34 @@
 return {
   "nvim-tree/nvim-tree.lua",
-  dependencies = "nvim-tree/nvim-web-devicons",
-  config = function()
-    local nvimtree = require("nvim-tree")
-
+  cmd = { "NvimTreeToggle", "NvimTreeFindFileToggle", "NvimTreeCollapse", "NvimTreeRefresh", "NvimTreeOpen", "NvimTreeFocus", "NvimTreeFindFile" },
+  keys = {
+    { "<leader>ee", "<cmd>NvimTreeToggle<CR>", desc = "Toggle file explorer" },
+    { "<leader>ef", "<cmd>NvimTreeFindFileToggle<CR>", desc = "Toggle file explorer on current file" },
+    { "<leader>ec", "<cmd>NvimTreeCollapse<CR>", desc = "Collapse file explorer" },
+    { "<leader>er", "<cmd>NvimTreeRefresh<CR>", desc = "Refresh file explorer" },
+  },
+  init = function()
     -- recommended settings from nvim-tree documentation
     vim.g.loaded_netrw = 1
     vim.g.loaded_netrwPlugin = 1
+
+    -- It also shows folders that are opened, as in `nvim .`, so load it for the first one
+    vim.api.nvim_create_autocmd("BufEnter", {
+      group = vim.api.nvim_create_augroup("distky_tree_folder", { clear = true }),
+      nested = true,
+      callback = function(ev)
+        if package.loaded["nvim-tree"] then
+          return true -- it has its own autocommand now
+        elseif vim.fn.isdirectory(vim.api.nvim_buf_get_name(ev.buf)) == 1 then
+          require("nvim-tree")
+          vim.api.nvim_exec_autocmds("BufEnter", { group = "NvimTree", buffer = ev.buf })
+          return true
+        end
+      end,
+    })
+  end,
+  config = function()
+    local nvimtree = require("nvim-tree")
 
     nvimtree.setup({
       view = {
@@ -50,13 +72,5 @@ return {
         ignore = false,
       },
     })
-
-    -- set keymaps
-    local keymap = vim.keymap -- for conciseness
-
-    keymap.set("n", "<leader>ee", "<cmd>NvimTreeToggle<CR>", { desc = "Toggle file explorer" }) -- toggle file explorer
-    keymap.set("n", "<leader>ef", "<cmd>NvimTreeFindFileToggle<CR>", { desc = "Toggle file explorer on current file" }) -- toggle file explorer on current file
-    keymap.set("n", "<leader>ec", "<cmd>NvimTreeCollapse<CR>", { desc = "Collapse file explorer" }) -- collapse file explorer
-    keymap.set("n", "<leader>er", "<cmd>NvimTreeRefresh<CR>", { desc = "Refresh file explorer" }) -- refresh file explorer
-  end
+  end,
 }

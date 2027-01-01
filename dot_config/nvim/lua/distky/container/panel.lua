@@ -1,7 +1,7 @@
--- The container panel: what distky.panel shows about one workspace's container.
+-- The container panel: what distky.ui.panel shows about one workspace's container.
 -- What to show comes from `snapshot`, and what keys do from `actions` (see
 -- container/init.lua).
-local panel = require("distky.panel")
+local panel = require("distky.ui.panel")
 
 local M = {}
 
@@ -132,7 +132,7 @@ function M.render(info)
 	return lines, marks
 end
 
--- snapshot(cb) calls back with the info render() takes; actions as in distky.panel.
+-- snapshot(cb) calls back with the info render() takes; actions as in distky.ui.panel.
 function M.open(title, snapshot, actions)
 	return panel.open({
 		title = title,

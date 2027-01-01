@@ -284,7 +284,7 @@ check(
 	{ "podman", "exec", "--interactive", "--workdir=/p", ws.id, "java", "-version" }
 )
 
--- A detached live session, after a while (distky.lsp_idle calls rest and resume)
+-- A detached live session, after a while (distky.lsp.idle calls rest and resume)
 take_log(f)
 local function leased()
 	return vim.fn.glob(container.lease_dir .. "/" .. ws.id .. "/" .. vim.uv.os_getpid()) ~= ""
@@ -515,7 +515,7 @@ vim.lsp.rpc.start = function(_, dispatchers)
 	return in_memory(dispatchers)
 end
 local held
-local idle = require("distky.lsp_idle")
+local idle = require("distky.lsp.idle")
 local hold = idle.hold
 idle.hold = function(fn)
 	held = fn

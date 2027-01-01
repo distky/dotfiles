@@ -7,6 +7,7 @@ return {
 			auto_restore_enabled = false,
 			auto_session_suppress_dirs = { "~/", "~/Dev/", "~/Downloads", "~/Documents", "~/Desktop/" },
 			cwd_change_handling = true,
+			lazy_support = false, -- only for restoring at startup; its check loads lazy.nvim's window
 			-- registering :Telescope session-lens would load telescope at startup;
 			-- <leader>wf doesn't need it
 			session_lens = { load_on_setup = false },

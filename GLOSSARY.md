@@ -37,7 +37,7 @@ The one debugged program that the debug keys act on and the panel and status lin
 _Avoid_: current session (one program can have several sessions)
 
 **Language pack**:
-One file under `lua/distky/languages/` declaring everything a language stack needs: its language servers and their overrides, where each is installed from (Mason, the system for toolchain-managed servers like rust-analyzer, or the Java container image), its formatters, its debuggers and its treesitter parsers. The LSP layer, mason, the formatting owner, the debugging owner and treesitter all read the merged packs; none of them lists languages itself.
+One file under `lua/distky/languages/` declaring everything a language stack needs: its language servers and their overrides, where each is installed from (Mason, the system for toolchain-managed servers like rust-analyzer, or the Java container image), its formatters, its debuggers, its treesitter parsers and what runs its scratch buffers. The LSP layer, mason, the formatting owner, the debugging owner and treesitter all read the merged packs; none of them lists languages itself.
 _Avoid_: language config, language spec (spec means a lazy.nvim plugin spec)
 
 **Project toolchain**:
@@ -87,7 +87,7 @@ _Avoid_: backend, driver
 ## Notes
 
 **Vault**:
-The one directory of markdown notes (`$NOTES_DIR`, default `~/notes`). markdown-oxide attaches only to markdown inside it; `lua/distky/notes.lua` is the single place that knows where it is.
+The one directory of markdown notes (`$NOTES_DIR`, default `~/notes`). markdown-oxide attaches only to markdown inside it; `lua/distky/notes/init.lua` is the single place that knows where it is.
 _Avoid_: notebook, wiki, notes folder
 
 **Daily note**:
@@ -95,7 +95,7 @@ The vault's note for one date, `daily/<YYYY-MM-DD>.md`, created on first open fr
 _Avoid_: journal, diary
 
 **Frontmatter**:
-The YAML block at the top of a note, between `---` lines, holding its `title`, `date` and `tags`. New notes have no `# Title` heading; notes from before it existed are left as they are. `lua/distky/note_format.lua` is the single place that knows what a new note contains, and an empty note gets that when it opens.
+The YAML block at the top of a note, between `---` lines, holding its `title`, `date` and `tags`. New notes have no `# Title` heading; notes from before it existed are left as they are. `lua/distky/notes/format.lua` is the single place that knows what a new note contains, and an empty note gets that when it opens.
 _Avoid_: header, metadata, properties
 
 **Tag**:

@@ -143,8 +143,9 @@ local groups = {
 	["@lsp.typemod.function.defaultLibrary"] = "@function.builtin",
 
 	-- Language servers. References to the symbol under the cursor link to Visual.
-	LspInlayHint = "Comment",
+	LspInlayHint = palette.inlay,
 	LspCodeLens = "Comment",
+	SnacksDim = { fg = palette.dim }, -- not its default, which looks like a comment
 	DiagnosticDeprecated = { sp = palette.red, strikethrough = true },
 
 	-- The window. Normal and SignColumn have no background: the terminal draws it.
@@ -185,7 +186,7 @@ local groups = {
 	NormalFloat = { fg = ink.text, bg = surface.raised },
 	FloatBorder = { fg = ink.text },
 	FloatTitle = "Title",
-	Pmenu = { fg = ink.text, bg = surface.raised }, -- no link: nvim-cmp copies its colors
+	Pmenu = { fg = ink.text, bg = surface.raised }, -- no link: plugins copy its colors
 	PmenuSel = { fg = ink.text, bg = surface.selected },
 	PmenuSbar = { bg = palette.bg },
 	PmenuThumb = { bg = surface.selected },
@@ -253,11 +254,11 @@ local groups = {
 	BufferLineSeparator = { fg = surface.raised },
 	BufferLineIndicatorSelected = { fg = ink.accent },
 
-	-- nvim-cmp
-	CmpItemAbbr = { fg = ink.text, bg = palette.bg },
-	CmpItemAbbrDeprecated = "CmpItemAbbr",
-	CmpItemAbbrMatch = { fg = ink.match, bg = palette.bg },
-	CmpItemKind = "CmpItemAbbr",
+	-- blink.cmp
+	BlinkCmpLabel = { fg = ink.text, bg = palette.bg },
+	BlinkCmpLabelDeprecated = "BlinkCmpLabel",
+	BlinkCmpLabelMatch = { fg = ink.match, bg = palette.bg },
+	BlinkCmpKind = "BlinkCmpLabel",
 
 	-- lazy.nvim: where it borrows a code group or the search's
 	LazyH1 = block(ink.quiet),
@@ -305,7 +306,7 @@ for mistake, color in pairs({
 	groups["Spell" .. mistake] = { sp = color, undercurl = true }
 end
 
--- nvim-cmp: a completion's kind looks like the code it would insert. Kinds not
+-- blink.cmp: a completion's kind looks like the code it would insert. Kinds not
 -- listed (variables, files) are plain text.
 for group, kinds in pairs({
 	["@function"] = { "Function", "Method" },
@@ -315,11 +316,11 @@ for group, kinds in pairs({
 	["@keyword"] = { "Keyword", "Operator", "Snippet" },
 }) do
 	for _, kind in ipairs(kinds) do
-		groups["CmpItemKind" .. kind] = group
+		groups["BlinkCmpKind" .. kind] = group
 	end
 end
 
--- mini.icons, whose colors which-key and render-markdown use
+-- mini.icons' groups, which which-key colors its icons with
 for name, color in pairs({
 	Azure = palette.cyan,
 	Blue = ink.accent,

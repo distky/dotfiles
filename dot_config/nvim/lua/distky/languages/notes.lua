@@ -1,6 +1,6 @@
 -- Notes: markdown-oxide, the PKM language server (wikilinks, backlinks, daily
 -- notes, tags), and harper-ls for grammar and spelling. Both attach only inside
--- the vault (lua/distky/notes.lua), so markdown in code projects stays
+-- the vault (lua/distky/notes/init.lua), so markdown in code projects stays
 -- untouched. No formatter here: the web pack owns markdown formatting.
 local function vault_root(bufnr, on_dir)
 	local notes = require("distky.notes")

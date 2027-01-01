@@ -15,6 +15,7 @@
 --                server: the language server a session depends on, if any
 --                adapters: nvim-dap adapters by configuration type
 --                configurations(bufnr): called in a coroutine, returns what to offer
+--   runners    = { <filetype> = argv }  -- runs a scratch buffer, given on stdin
 --   mason      = { <extra Mason package>, ... }  -- non-server tools, e.g. formatters
 --
 -- This module merges the packs once. The LSP layer, mason, the formatting owner,
@@ -28,9 +29,10 @@ local M = {
 	formatter_defs = {}, -- conform formatter name -> definition
 	parsers = {}, -- treesitter parsers
 	debuggers = {}, -- filetype -> debugger
+	runners = {}, -- filetype -> argv that runs code from stdin
 }
 
-local owner = { servers = {}, formatters = {}, formatter_defs = {}, debuggers = {}, install = {} }
+local owner = { servers = {}, formatters = {}, formatter_defs = {}, debuggers = {}, runners = {}, install = {} }
 
 local function claim(kind, key, pack)
 	local prev = owner[kind][key]
@@ -79,6 +81,11 @@ for _, pack in ipairs(packs) do
 	for ft, debugger in pairs(spec.debuggers or {}) do
 		claim("debuggers", ft, pack)
 		M.debuggers[ft] = debugger
+	end
+
+	for ft, argv in pairs(spec.runners or {}) do
+		claim("runners", ft, pack)
+		M.runners[ft] = argv
 	end
 
 	vim.list_extend(M.parsers, spec.parsers or {})

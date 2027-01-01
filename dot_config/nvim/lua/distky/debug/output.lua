@@ -1,8 +1,8 @@
 -- One REPL text per debugged program. nvim-dap has a single REPL buffer that
 -- every program prints into and that each new session clears, so this module
 -- keeps a log per program and puts one of them in that buffer at a time. ANSI
--- codes in the output become highlights (ansi.lua).
-local ansi = require("distky.ansi")
+-- codes in the output become highlights (debug/ansi.lua).
+local ansi = require("distky.debug.ansi")
 
 local M = {}
 

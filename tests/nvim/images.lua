@@ -1,4 +1,4 @@
--- Remote images are never downloaded (lua/distky/images.lua), against the real snacks.nvim.
+-- Remote images are never downloaded (lua/distky/ui/images.lua), against the real snacks.nvim.
 -- Run from the repo root:  nvim --headless -l tests/nvim/images.lua
 ---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
@@ -31,7 +31,7 @@ end
 vim.env.PATH = tmp .. "/bin:" .. vim.env.PATH
 vim.notify = function() end
 
-local resolve = require("distky.images").resolve
+local resolve = require("distky.ui.images").resolve
 require("snacks").setup({ image = { enabled = true, resolve = resolve, cache = tmp .. "/cache" } })
 local buf = vim.api.nvim_create_buf(false, true)
 vim.api.nvim_buf_set_name(buf, tmp .. "/README.md")

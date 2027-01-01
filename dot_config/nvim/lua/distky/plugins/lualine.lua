@@ -1,6 +1,9 @@
 return {
 	"nvim-lualine/lualine.nvim",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
+	event = "VeryLazy",
+	init = function()
+		vim.o.statusline = " " -- not Neovim's own for a moment
+	end,
 	config = function()
 		local lualine = require("lualine")
 		local lazy_status = require("lazy.status") -- to configure lazy pending updates count
@@ -39,22 +42,8 @@ return {
 			sections = {
 				lualine_x = {
 					{
-						-- while <leader>sm would restore the sizes: vim-maximizer compares the
-						-- same way, so resizing by hand ends it
 						function()
-							return "󰊓 MAXIMIZED"
-						end,
-						cond = function()
-							local sizes = vim.t.maximizer_sizes
-							return sizes ~= nil and sizes.after == vim.fn.winrestcmd()
-						end,
-						color = function()
-							return { fg = require("distky.palette")[vim.o.background].orange, gui = "bold" }
-						end,
-					},
-					{
-						function()
-							return require("distky.debug_sessions").status()
+							return require("distky.debug.sessions").status()
 						end,
 						color = function()
 							return { fg = require("distky.palette")[vim.o.background].yellow }
@@ -95,14 +84,9 @@ return {
 			},
 		}
 		lualine.setup(opts)
-
-		vim.api.nvim_create_autocmd("WinResized", {
-			group = vim.api.nvim_create_augroup("distky_lualine_maximized", { clear = true }),
-			desc = "Show or hide the maximized marker at once, not at the next refresh",
-			callback = function()
-				lualine.refresh()
-			end,
-		})
+		if vim.bo.filetype == "snacks_dashboard" then
+			vim.o.laststatus = 0 -- the welcome screen hid it, and brings it back
+		end
 
 		vim.api.nvim_create_autocmd("ColorScheme", {
 			group = vim.api.nvim_create_augroup("distky_lualine_theme", { clear = true }),

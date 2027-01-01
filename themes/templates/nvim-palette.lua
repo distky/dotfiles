@@ -86,6 +86,13 @@
 		black = "{{mix(bg, black, pick(0.33, 0.06))}}",
 		-- fainter than `selection`, so a selection shows on the cursor line
 		cursorline = "{{mix(bg, selection, 0.45)}}",
+		-- inlay hints: text that isn't in the file, so on a tint and not like a comment
+		inlay = {
+			fg = "{{mix(comment, fg, 0.2)}}",
+			bg = "{{mix(bg, ink_accent, 0.18)}}",
+		},
+		-- code faded around the block at the cursor: fainter than a comment, still readable
+		dim = "{{mix(bg, comment, 0.65)}}",
 		-- search matches, behind the text's own colors
 		search = "{{mix(bg, ink_search, 0.2)}}",
 		-- the match the cursor is on

@@ -6,17 +6,7 @@
 local SIDE = "right"
 local SIZE = 0.4 -- of the editor's width, or its height at the top or bottom
 
--- snacks' own double <Esc> passes the first one on, and a shell then takes the next
--- letter for Alt with that letter. As one mapping, the pair never reaches it.
-local LEAVE = {
-	"<Esc><Esc>",
-	function()
-		return "<C-\\><C-n>" -- stopinsert would wait for another key
-	end,
-	mode = "t",
-	expr = true,
-	desc = "Double escape to normal mode",
-}
+local LEAVE = require("distky.ui.terminal").LEAVE
 
 local M = {}
 
@@ -81,6 +71,8 @@ local function open(ws, title, command, opts)
 				keys = {
 					term_normal = LEAVE,
 					q = { "q", hide, desc = "Hide the terminal" },
+					hide_slash = { "<C-/>", hide, mode = { "n", "t" }, desc = "Hide the terminal" },
+					hide_underscore = { "<C-_>", hide, mode = { "n", "t" }, desc = "which_key_ignore" },
 					{ "<C-w>H", move("left"), desc = "Move to the left" },
 					{ "<C-w>J", move("bottom"), desc = "Move to the bottom" },
 					{ "<C-w>K", move("top"), desc = "Move to the top" },

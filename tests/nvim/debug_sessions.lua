@@ -1,4 +1,4 @@
--- Which program the debug keys act on (lua/distky/debug_sessions.lua), with a fake nvim-dap.
+-- Which program the debug keys act on (lua/distky/debug/sessions.lua), with a fake nvim-dap.
 -- Run from the repo root:  nvim --headless -l tests/nvim/debug_sessions.lua
 ---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
@@ -60,7 +60,7 @@ package.loaded["dap-view.refresher"] = {
 		refreshed = refreshed + 1
 	end,
 }
-local sessions = require("distky.debug_sessions")
+local sessions = require("distky.debug.sessions")
 sessions.setup()
 local notes = {}
 vim.notify = function(message)
@@ -259,7 +259,7 @@ sessions.pick()
 check("picking the focused program brings its output back", shows(), "two a")
 switch(session(13, "one"))
 check("a new run starts empty", shows(), "")
-check("and replaces the ended one", #require("distky.debug_output").ended(), 1) -- "api" ended above
+check("and replaces the ended one", #require("distky.debug.output").ended(), 1) -- "api" ended above
 repl.commands.custom_commands[".clear"]()
 switch(two)
 repl.commands.custom_commands[".clear"]()
@@ -268,7 +268,7 @@ check(".clear still clears", shows(), "")
 -- colors: the highlighted texts in the REPL, with their group
 local function colored()
 	local found = {}
-	for _, mark in ipairs(require("distky.ansi").read(repl_buf)) do
+	for _, mark in ipairs(require("distky.debug.ansi").read(repl_buf)) do
 		local text = vim.api.nvim_buf_get_text(repl_buf, mark[1], mark[2], mark[3], mark[4], {})
 		table.insert(found, table.concat(text, "|") .. "=" .. mark[5])
 	end
@@ -292,7 +292,7 @@ check("switching back keeps the colors", { shows(), colored() }, { "plain red\ns
 repl.append("\27[32mresult\27[0m", nil, { newline = true })
 check("the result of an expression is colored", colored()[3], "result=Ansi_fg_2")
 says(red, "\27[31mdied")
-require("distky.debug_output").note(red, "── ended ──")
+require("distky.debug.output").note(red, "── ended ──")
 check("our own note isn't", { shows():match("[^\n]*$"), #colored() }, { "── ended ──", 4 })
 repl.commands.custom_commands[".clear"]()
 check(".clear clears the colors", colored(), {})

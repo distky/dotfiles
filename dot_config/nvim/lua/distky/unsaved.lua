@@ -31,7 +31,11 @@ end
 
 -- Returns true, or false and why, for example a buffer without a file name.
 function M.save_all()
+	-- 'confirm' would ask about a read-only file, and another session may be waiting
+	local confirm = vim.o.confirm
+	vim.o.confirm = false
 	local ok, err = pcall(vim.api.nvim_exec2, "silent wall", {})
+	vim.o.confirm = confirm
 	if not ok then
 		return false, (tostring(err):gsub("^.-(E%d+:)", "%1"))
 	elseif M.work().unsaved > 0 then

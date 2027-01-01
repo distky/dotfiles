@@ -1,4 +1,4 @@
--- Stopping idle language servers (lua/distky/lsp_idle.lua), with an in-process server.
+-- Stopping idle language servers (lua/distky/lsp/idle.lua), with an in-process server.
 -- Run from the repo root:  nvim --headless -l tests/nvim/lsp_idle.lua
 ---@diagnostic disable: duplicate-set-field -- stand-ins replace real functions
 local repo = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
@@ -39,7 +39,7 @@ local function server(dispatchers)
 end
 
 local IDLE = 100
-local idle = require("distky.lsp_idle")
+local idle = require("distky.lsp.idle")
 idle.setup(IDLE)
 local held = false
 idle.hold(function(client)

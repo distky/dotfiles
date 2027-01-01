@@ -9,7 +9,7 @@
 -- A server may need another one of the same workspace (`needs`): that one is
 -- started first, even with no file of its own open, and kept while it is needed.
 local guard = require("distky.container.guard")
-local idle = require("distky.lsp_idle")
+local idle = require("distky.lsp.idle")
 
 local M = {}
 

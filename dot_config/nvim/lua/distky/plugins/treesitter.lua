@@ -3,7 +3,7 @@
 -- Incremental selection is Neovim's built-in `an` / `in` (visual mode).
 -- Parsers for filetypes with no language pack; each pack in
 -- lua/distky/languages/ adds its own.
-local parsers = vim.list_extend({
+local parsers = {
   "json",
   "yaml",
   "prisma",
@@ -16,17 +16,20 @@ local parsers = vim.list_extend({
   "query",
   "vimdoc",
   "c",
-}, require("distky.languages").parsers)
+}
 
 return {
   {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
-    lazy = false, -- the main branch does not support lazy-loading
+    -- Its README rules out lazy loading, but all that matters is that the autocommand
+    -- below exists before the first file gets its filetype.
+    event = { "BufReadPre", "BufNewFile", "StdinReadPre", "VeryLazy" },
+    cmd = { "TSInstall", "TSUpdate", "TSUninstall", "TSLog" },
     build = ":TSUpdate",
     config = function()
       local ts = require("nvim-treesitter")
-      ts.install(parsers)
+      ts.install(vim.list_extend(parsers, require("distky.languages").parsers))
 
       vim.api.nvim_create_autocmd("FileType", {
         group = vim.api.nvim_create_augroup("distky_treesitter", { clear = true }),

@@ -130,7 +130,7 @@ vim.fn.mkdir(tmp .. "/outer/.git", "p")
 local inner = buf("outer/inner/x.ts")
 vim.fn.bufload(inner)
 local reattached = 0
-require("distky.lsp_idle").reattach = function(b)
+require("distky.lsp.idle").reattach = function(b)
 	reattached = reattached + (b == inner and 1 or 0)
 	trust.gate(b, tmp .. "/outer")
 end
@@ -205,6 +205,7 @@ if vim.uv.fs_stat(plugins .. "nvim-lspconfig") then
 			if roots[server] and config.cmd then
 				vim.lsp.rpc.start = function(cmd)
 					commands[server] = (cmd[1]:gsub(vim.pesc(tmp .. "/"), ""))
+					return {} -- a client, which tsc's config wraps
 				end
 				config.cmd({}, { root_dir = roots[server] })
 				vim.lsp.rpc.start = rpc_start

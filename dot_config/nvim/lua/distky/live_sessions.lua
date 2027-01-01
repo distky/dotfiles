@@ -6,7 +6,7 @@
 -- socket (.sock). The record is what allows only one per folder. The socket is our
 -- own because Neovim's default one is in the temporary folder, which macOS cleans
 -- while a session may be left for days.
-local panel = require("distky.panel")
+local panel = require("distky.ui.panel")
 local unsaved = require("distky.unsaved")
 
 local ANSWER_MS = 500 -- a session waiting at a prompt never answers

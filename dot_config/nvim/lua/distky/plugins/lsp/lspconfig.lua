@@ -1,17 +1,18 @@
 -- The LSP layer: starts every language server declared by the language packs
 -- (lua/distky/languages/), applies their overrides, and sets the keymaps every
 -- consumer gets on LspAttach. Mason only installs servers.
-local languages = require("distky.languages")
 
 return {
 	{
 		"neovim/nvim-lspconfig",
 		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
-			"hrsh7th/cmp-nvim-lsp",
+			"saghen/blink.cmp",
+			"mfussenegger/nvim-jdtls", -- see java.lua
 			{ "antosha417/nvim-lsp-file-operations", config = true },
 		},
 		config = function()
+			local languages = require("distky.languages") -- here: reading the packs can wait for a file
 			local keymap = vim.keymap -- for conciseness
 			vim.api.nvim_create_autocmd("LspAttach", {
 				group = vim.api.nvim_create_augroup("UserLspConfig", {}),
@@ -93,7 +94,7 @@ return {
 
 			-- used to enable autocompletion (assign to every language server)
 			vim.lsp.config("*", {
-				capabilities = require("cmp_nvim_lsp").default_capabilities(),
+				capabilities = require("blink.cmp").get_lsp_capabilities(),
 			})
 
 			local names = vim.tbl_keys(languages.servers)
@@ -104,7 +105,7 @@ return {
 				end
 			end
 
-			require("distky.lsp_idle").setup()
+			require("distky.lsp.idle").setup()
 			vim.lsp.enable(names)
 		end,
 	},

@@ -43,5 +43,12 @@ vim.opt.clipboard:append("unnamedplus") -- use system clipboard as default regis
 opt.splitright = true -- split vertical window to the right
 opt.splitbelow = true -- split horizontal window to the bottom
 
+-- scrolling
+opt.scrolloff = 4 -- keep lines visible above and below the cursor
+
 -- turn off swapfile
 opt.swapfile = false
+
+-- losing work
+opt.undofile = true -- keep undo history after a file is closed
+opt.confirm = true -- ask to save instead of failing, for example on :q

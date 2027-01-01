@@ -1,5 +1,5 @@
 -- What a note looks like: YAML frontmatter (title, date, tags), then its body.
--- Works on lists of lines only; where notes live and how they are saved is notes.lua's.
+-- Works on lists of lines only; where notes live and how they are saved is notes/init.lua's.
 --
 --   M.daily(time, links)       a new daily note; `links` is its line of links to other notes.
 --                              No sections: each is added with its first entry

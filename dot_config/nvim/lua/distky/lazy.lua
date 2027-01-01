@@ -14,7 +14,6 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
 	{ import = "distky.plugins" },
 	{ import = "distky.plugins.lsp" },
-	{ "echasnovski/mini.nvim", version = "*" },
 	{
 		"folke/snacks.nvim",
 		priority = 1000,
@@ -25,20 +24,22 @@ require("lazy").setup({
 			-- or leave it empty to use the default settings
 			-- refer to the configuration section below
 			bigfile = { enabled = true },
-			-- dashboard = { enabled = true },
+			-- dashboard: plugins/dashboard.lua
 			-- images in buffers and markdown; tmux needs allow-passthrough (dot_tmux.conf)
-			-- local ones only: see images.lua
+			-- local ones only: see ui/images.lua
 			image = {
 				enabled = true,
 				resolve = function(...)
-					return require("distky.images").resolve(...)
+					return require("distky.ui.images").resolve(...)
 				end,
 			},
 			indent = { enabled = true, indent = { char = "┊" } },
 			-- its colors come from ~/.config/lazygit/config.yml, which wins over snacks' theme
 			lazygit = { enabled = true },
-			-- dressing.nvim owns vim.ui.input / vim.ui.select (select via telescope)
-			-- input = { enabled = true },
+			-- vim.ui.input, at the cursor and wide enough for the longest prompt (notes/init.lua)
+			input = { enabled = true, win = { relative = "cursor", row = -3, col = 0, width = 76 } },
+			-- for vim.ui.select; files and text are found with telescope
+			picker = { enabled = true },
 			notifier = { enabled = true },
 			quickfile = { enabled = true },
 			scroll = { enabled = true },
@@ -51,6 +52,27 @@ require("lazy").setup({
 				pattern = "VeryLazy",
 				callback = function()
 					Snacks.toggle.option("wrap", { name = "Line Wrap" }):map("<leader>uw")
+					-- off at first, and for every file: snacks' own toggle is for one.
+					-- What a server shows is set in its language pack.
+					Snacks.toggle
+						.new({
+							id = "inlay_hints_everywhere",
+							name = "Inlay Hints",
+							get = function()
+								return vim.lsp.inlay_hint.is_enabled()
+							end,
+							set = function(state)
+								vim.lsp.inlay_hint.enable(state)
+							end,
+						})
+						:map("<leader>uh")
+					-- focus: fade all but the block at the cursor, show one window centered
+					-- (and faded), or show it at full size
+					Snacks.toggle.dim():map("<leader>uD")
+					for key, toggle in pairs({ ["<leader>uz"] = Snacks.toggle.zen(), ["<leader>uZ"] = Snacks.toggle.zoom(), ["<leader>sm"] = Snacks.toggle.zoom() }) do
+						toggle.opts.notify = false -- you can see it
+						toggle:map(key)
+					end
 				end,
 			})
 		end,
@@ -91,13 +113,6 @@ require("lazy").setup({
 				desc = "Lazygit log",
 			},
 			{
-				"<c-/>",
-				function()
-					Snacks.terminal()
-				end,
-				desc = "Toggle Terminal",
-			},
-			{
 				"]]",
 				function()
 					Snacks.words.jump(vim.v.count1)
@@ -126,6 +141,10 @@ require("lazy").setup({
 	-- no "packspec": lazy.nvim crashes at startup on nvim-dap-view's newer pkg.json
 	pkg = {
 		sources = { "lazy", "rockspec" },
+	},
+	performance = {
+		-- Neovim's own plugins that aren't used
+		rtp = { disabled_plugins = { "tohtml", "tutor", "rplugin" } },
 	},
 	-- no plugin needs luarocks; re-enable if one ever does
 	rocks = {

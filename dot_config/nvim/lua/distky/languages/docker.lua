@@ -14,7 +14,7 @@ end
 M.servers = {
 	dockerls = {
 		on_init = function(client)
-			require("distky.lsp_hover").correct(client, M.label_examples)
+			require("distky.lsp.hover").correct(client, M.label_examples)
 		end,
 	},
 }

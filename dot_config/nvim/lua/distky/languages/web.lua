@@ -6,8 +6,13 @@
 -- Nothing of a project runs before it is trusted: web/trust.lua.
 local toolchain = require("distky.languages.web.toolchain")
 local trust = require("distky.languages.web.trust")
+local tsc = require("distky.languages.web.tsc")
+local scratch_tsc = require("distky.languages.web.scratch_tsc")
 
 local debugger = require("distky.languages.web.debug")
+
+-- Without --no-install, bun downloads a package that isn't there.
+local bun = { "bun", "run", "--no-install", "-" }
 
 local warned = {} -- project root -> true once a missing formatter was reported
 
@@ -31,7 +36,7 @@ local function project_formatter(bufnr)
 end
 
 -- nvim-lspconfig's own config for a server, so overrides can wrap it. Loaded
--- once: tsc's root_dir and cmd share what they found.
+-- once.
 local defaults = {}
 local function lspconfig_default(name)
 	if not defaults[name] then
@@ -71,13 +76,40 @@ local function own_or_installed(name, installed)
 	end
 end
 
--- Where tsc starts in an untrusted project. nvim-lspconfig's root_dir can't say:
--- it runs the project's tsc to learn its version.
-local function untrusted_tsc_root(bufnr)
-	if vim.fs.root(bufnr, { "deno.json", "deno.jsonc", "deno.lock" }) then
+-- Where tsc starts in an untrusted project.
+local function untrusted_tsc_root(path)
+	if vim.fs.root(path, { "deno.json", "deno.jsonc", "deno.lock" }) then
 		return nil
 	end
-	return trust.root(vim.api.nvim_buf_get_name(bufnr))
+	return trust.root(path)
+end
+
+-- Where tsc starts for a scratch buffer: where it does for a file in the folder it
+-- was made for, asked about like one, or outside a project in the scratch folder.
+local function scratch_tsc_root(bufnr, on_dir)
+	local folder = scratch_tsc.folder(vim.api.nvim_buf_get_name(bufnr))
+	local project = vim.fs.root(folder, ".git") or trust.has_code(folder)
+	if not project or folder == vim.fs.normalize(assert(vim.uv.os_homedir())) then
+		return on_dir(require("distky.scratch").dir)
+	end
+	trust.gate(bufnr, folder) -- while it is unanswered, attaches the buffer afterwards
+	local trusted = trust.answer(folder)
+	if trusted == nil then
+		return
+	end
+	local root
+	if trusted then
+		root = tsc.root(folder)
+		if root then
+			trust.gate(bufnr, root)
+			root = trust.trusted(root) and root or nil
+		end
+	else
+		root = untrusted_tsc_root(folder)
+	end
+	if root then
+		on_dir(root)
+	end
 end
 
 -- Whether a tsconfig/jsconfig under `root` registers a TypeScript content mapper.
@@ -100,9 +132,19 @@ local function has_content_mappers(root)
 	return false
 end
 
+-- Inlay hints for Svelte, shown with <leader>uh.
+local inlay_hints = {
+	parameterNames = { enabled = "literals", suppressWhenArgumentMatchesName = true },
+	parameterTypes = { enabled = true },
+	variableTypes = { enabled = true },
+	propertyDeclarationTypes = { enabled = true },
+	functionLikeReturnTypes = { enabled = true },
+	enumMemberValues = { enabled = true },
+}
+
 return {
 	servers = {
-		-- svelte uses nvim-lspconfig's defaults: it already notifies on JS/TS writes.
+		-- svelte uses nvim-lspconfig's defaults and inlay hints: it already notifies on JS/TS writes.
 		-- Untrusted, it leaves svelte.config.js and the project's packages alone.
 		svelte = {
 			root_dir = function(bufnr, on_dir)
@@ -113,6 +155,10 @@ return {
 				end)
 			end,
 			cmd = own_or_installed("svelte", { "svelteserver", "--stdio" }),
+			settings = {
+				typescript = { inlayHints = inlay_hints },
+				javascript = { inlayHints = inlay_hints },
+			},
 			before_init = function(params, config)
 				params.initializationOptions = vim.tbl_extend("force", params.initializationOptions or {}, {
 					isTrusted = trust.trusted(config.root_dir),
@@ -120,31 +166,47 @@ return {
 			end,
 		},
 		-- TypeScript 7's native (Go) server instead of ts_ls/tsserver: far less
-		-- RAM, and one instance covers a whole monorepo. lspconfig prefers the
-		-- project's node_modules/.bin/tsc when it is >= 7, else Mason's.
+		-- RAM, and one instance covers a whole monorepo. It is the project's
+		-- own when that is >= 7, else Mason's: web/tsc.lua.
 		tsc = {
 			root_dir = function(bufnr, on_dir)
+				if require("distky.scratch").owns(vim.api.nvim_buf_get_name(bufnr)) then
+					return scratch_tsc_root(bufnr, on_dir)
+				end
 				local trusted = trust.answer(vim.api.nvim_buf_get_name(bufnr))
 				if trusted == nil then
 					return
 				elseif trusted then
 					-- its root can be another project, whose tsc this would run
-					local markers = { "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock" }
-					local root = vim.fs.root(bufnr, { markers, { ".git" } }) or vim.fn.getcwd()
-					if trust.gate(bufnr, root) then
-						default_root("tsc")(bufnr, on_dir)
+					local root = tsc.root(bufnr)
+					if root and trust.gate(bufnr, root) then
+						on_dir(root)
 					end
 					return
 				end
-				local root = untrusted_tsc_root(bufnr)
+				local root = untrusted_tsc_root(vim.api.nvim_buf_get_name(bufnr))
 				if root then
 					on_dir(root)
 				end
 			end,
-			cmd = own_or_installed("tsc", { "tsc", "--lsp", "--stdio" }),
+			cmd = function(dispatchers, config)
+				local bin = trust.trusted(config.root_dir) and tsc.find(config.root_dir) or "tsc"
+				return scratch_tsc.wrap(function(handlers)
+					return vim.lsp.rpc.start({ bin, "--lsp", "--stdio" }, handlers)
+				end, dispatchers)
+			end,
 			-- A project whose linter refuses `contentMappers` keeps them in this file; the
 			-- server prefers it where it exists and uses tsconfig.json otherwise.
-			settings = { typescript = { customConfigFileName = "tsconfig.check.json" } },
+			settings = {
+				typescript = { customConfigFileName = "tsconfig.check.json" },
+				-- over nvim-lspconfig's, which shows return and variable types too
+				["js/ts"] = {
+					inlayHints = {
+						functionLikeReturnTypes = { enabled = false },
+						variableTypes = { enabled = false },
+					},
+				},
+			},
 			-- Content mappers (e.g. @sveltejs/ts-content-mapper) run a command the
 			-- project chooses, so only a trusted project gets them. This is
 			-- tsc's --runExternalCode; `tsc --lsp` 7.1 only takes it as an init option.
@@ -159,7 +221,13 @@ return {
 		-- The installed ones: they need nothing from the project, so nothing to ask.
 		html = { cmd = { "vscode-html-language-server", "--stdio" } },
 		cssls = { cmd = { "vscode-css-language-server", "--stdio" } },
-		tailwindcss = { root_dir = when_trusted(default_root("tailwindcss")) },
+		tailwindcss = {
+			root_dir = when_trusted(function(bufnr, on_dir)
+				if vim.bo[bufnr].filetype ~= "markdown" then
+					default_root("tailwindcss")(bufnr, on_dir)
+				end
+			end),
+		},
 		emmet_ls = {
 			filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte" },
 		},
@@ -212,6 +280,7 @@ return {
 		svelte = debugger,
 	},
 	parsers = { "javascript", "typescript", "tsx", "html", "css", "svelte" },
+	runners = { javascript = bun, typescript = bun, javascriptreact = bun, typescriptreact = bun },
 	-- bun is a system tool, not installed through Mason
 	mason = { "oxfmt", "prettier", "js-debug-adapter" },
 }

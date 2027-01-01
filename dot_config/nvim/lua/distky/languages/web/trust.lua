@@ -66,7 +66,7 @@ local function attach(root)
 	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
 		local name = vim.api.nvim_buf_get_name(buf)
 		if vim.api.nvim_buf_is_loaded(buf) and vim.startswith(name, "/") and (others[buf] or M.root(name) == root) then
-			require("distky.lsp_idle").reattach(buf)
+			require("distky.lsp.idle").reattach(buf)
 		end
 	end
 end
@@ -131,6 +131,9 @@ local function ask(root)
 end
 
 function M.answer(path)
+	if require("distky.scratch").owns(path) then
+		return false -- your own notes, with nothing of a project to run
+	end
 	local root = M.root(path)
 	if answers[root] == nil then
 		answers[root] = recorded(root)

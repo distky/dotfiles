@@ -11,7 +11,7 @@ end
 local function sessions(fn, ...)
 	local args = { ... }
 	return function()
-		local result = require("distky.debug_sessions")[fn](unpack(args))
+		local result = require("distky.debug.sessions")[fn](unpack(args))
 		if type(result) == "function" then
 			result()
 		end
@@ -35,7 +35,7 @@ return {
 						custom_buttons = {
 							program = {
 								render = function()
-									return require("distky.debug_sessions").panel_title()
+									return require("distky.debug.sessions").panel_title()
 								end,
 								action = sessions("pick"),
 							},
@@ -83,7 +83,7 @@ return {
 		local dap_module = require("dap")
 		local debuggers = require("distky.languages").debuggers
 
-		require("distky.debug_sessions").setup()
+		require("distky.debug.sessions").setup()
 
 		local servers = {} -- configuration type -> the language server its sessions need
 		for _, debugger in pairs(debuggers) do
@@ -98,7 +98,7 @@ return {
 		end
 
 		-- A session outlives its buffers being hidden, so its server must too.
-		require("distky.lsp_idle").hold(function(client)
+		require("distky.lsp.idle").hold(function(client)
 			for _, session in pairs(dap_module.sessions()) do
 				if servers[session.config.type] == client.name then
 					return true
