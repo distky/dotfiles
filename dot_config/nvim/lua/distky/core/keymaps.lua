@@ -63,12 +63,18 @@ local function move_lines(direction)
 		vim.api.nvim_win_set_cursor(0, { row, col })
 	end
 end
-keymap.set({ "n", "i", "x" }, "<A-j>", function()
-	move_lines(1)
-end, { desc = "Move line or selection down" })
-keymap.set({ "n", "i", "x" }, "<A-k>", function()
-	move_lines(-1)
-end, { desc = "Move line or selection up" })
+-- ∆ and ˚ are what Option+j and Option+k type on macOS in a terminal that doesn't send
+-- Option as Alt, as iTerm, Terminal and Rex don't by default
+for _, key in ipairs({ "<A-j>", "∆" }) do
+	keymap.set({ "n", "i", "x" }, key, function()
+		move_lines(1)
+	end, { desc = "Move line or selection down" })
+end
+for _, key in ipairs({ "<A-k>", "˚" }) do
+	keymap.set({ "n", "i", "x" }, key, function()
+		move_lines(-1)
+	end, { desc = "Move line or selection up" })
+end
 
 -- keep the selection to indent again
 keymap.set("x", "<", "<gv", { desc = "Indent left and reselect" })

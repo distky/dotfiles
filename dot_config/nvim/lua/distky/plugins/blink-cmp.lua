@@ -55,10 +55,8 @@ end
 
 -- An unfinished tag is often an ERROR node of any shape, so take only the tag's
 -- name from the tree and read on from there.
--- shortcut: looks 200 lines back for it, raise if a tag is ever longer
 local function in_tag_attributes(bufnr, root, row, col)
-  local first = math.max(row - 200, 0)
-  local lines = vim.api.nvim_buf_get_text(bufnr, first, 0, row, col, {})
+  local lines = vim.api.nvim_buf_get_text(bufnr, 0, 0, row, col, {})
   for i = #lines, 1, -1 do
     local starts = {}
     for at in lines[i]:gmatch("()<%a") do
@@ -66,7 +64,7 @@ local function in_tag_attributes(bufnr, root, row, col)
     end
     for _, at in ipairs(starts) do
       -- `at` is the "<" counted from 1, so the name's column counted from 0
-      local node = root:named_descendant_for_range(first + i - 1, at, first + i - 1, at)
+      local node = root:named_descendant_for_range(i - 1, at, i - 1, at)
       if node and node:type() == "tag_name" then
         return takes_attribute(table.concat(lines, "\n", i):sub(at):match("^<[^%s/>]*(.*)$"))
       end
@@ -167,6 +165,14 @@ return {
       },
     },
     completion = {
+      -- with no word typed yet, as after a "{", nothing is selected, so <CR> makes a new line
+      list = {
+        selection = {
+          preselect = function(ctx)
+            return ctx.get_keyword() ~= ""
+          end,
+        },
+      },
       trigger = {
         -- svelte answers a request triggered by "$" with nothing, and blink keeps
         -- that answer, so runes would never show: ask at the next letter instead

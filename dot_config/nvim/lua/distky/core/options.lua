@@ -50,5 +50,4 @@ opt.scrolloff = 4 -- keep lines visible above and below the cursor
 opt.swapfile = false
 
 -- losing work
-opt.undofile = true -- keep undo history after a file is closed
 opt.confirm = true -- ask to save instead of failing, for example on :q

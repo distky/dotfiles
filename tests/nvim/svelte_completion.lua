@@ -108,6 +108,7 @@ for name, text in pairs({
 	["after an arrow"] = "<Button onclick={() => a > b} |",
 	["after a script"] = "<script></script>\n<input bind:value |",
 	["a < in a value"] = '<Button title="<b>" |',
+	["over 200 lines"] = "<Button\n" .. string.rep("  a={1}\n", 201) .. "  |\n/>",
 }) do
 	place(name, text, true)
 end

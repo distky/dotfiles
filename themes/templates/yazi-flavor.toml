@@ -1,318 +1,137 @@
-# Theme Configuration
-[theme]
-# Theme metadata
-name = "{{name}}"
-author = "distky"
-version = "2.0.0"
-description = "Rendered from themes/palette.toml"
+# Rendered from themes/palette.toml. What isn't set here comes from yazi's preset:
+# https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/preset/theme-dark.toml
 
-# Color palette definition
-[theme.colors]
-background = "{{bg}}"
-current_line = "{{selection}}"
-foreground = "{{fg}}"
-comment = "{{comment}}"
-purple = "{{purple}}"
-green = "{{green}}"
-orange = "{{orange}}"
-red = "{{red}}"
-pink = "{{pink}}"
-cyan = "{{cyan}}"
-yellow = "{{yellow}}"
+[app]
+overall = { fg = "{{fg}}", bg = "{{bg}}" }
 
-# Animation settings
-[theme.animation]
-frames_per_second = 60
-duration = 0.2
-easing = "easeInOutCubic"
+[mgr]
+cwd = { fg = "{{cyan}}" }
+find_keyword  = { fg = "{{yellow}}", bold = true, italic = true, underline = true }
+find_position = { fg = "{{pink}}", bg = "reset", bold = true, italic = true }
+marker_copied   = { fg = "{{green}}", bg = "{{green}}" }
+marker_cut      = { fg = "{{red}}", bg = "{{red}}" }
+marker_marked   = { fg = "{{cyan}}", bg = "{{cyan}}" }
+marker_selected = { fg = "{{yellow}}", bg = "{{yellow}}" }
+count_copied   = { fg = "{{bg}}", bg = "{{green}}" }
+count_cut      = { fg = "{{bg}}", bg = "{{red}}" }
+count_selected = { fg = "{{bg}}", bg = "{{yellow}}" }
+border_style = { fg = "{{comment}}" }
 
-# Manager
-[manager]
-# Enhanced preview options
-preview = { tab_size = 2, max_width = 100, max_height = 50, cache_size = 50, scroll_offset = 5 }
-preview_ratios = [1, 4, 4]
-preview_shown = true
-preview_service = { image = "ueberzug", video = "ffmpegthumbnailer", pdf = "pdftoppm" }
+[tabs]
+active   = { fg = "{{bg}}", bg = "{{purple}}", bold = true }
+inactive = { fg = "{{purple}}", bg = "{{selection}}" }
 
-# Sophisticated hover effects
-hovered = { fg = "{{fg|lower}}", bg = "{{selection}}", italic = true }
+[mode]
+normal_main = { fg = "{{bg}}", bg = "{{purple}}", bold = true }
+normal_alt  = { fg = "{{purple}}", bg = "{{selection}}" }
+select_main = { fg = "{{bg}}", bg = "{{green}}", bold = true }
+select_alt  = { fg = "{{green}}", bg = "{{selection}}" }
+unset_main  = { fg = "{{bg}}", bg = "{{red}}", bold = true }
+unset_alt   = { fg = "{{red}}", bg = "{{selection}}" }
 
-# Enhanced markers with animations
-marker_copied = { fg = "{{bg}}", bg = "{{green}}" }
+# A background only, so a hovered file keeps its own color
+[indicator]
+parent  = { bg = "{{selection}}" }
+current = { bg = "{{selection}}", bold = true }
+preview = { bg = "{{selection}}" }
 
-# Dynamic loading indicators
-loading_indicator_frames = "⣾⣽⣻⢿⡿⣟⣯⣷"
-loading_style = { fg = "{{purple}}", bold = true }
-
-# Enhanced folder icons
-folder_icons = { default = " ", open = " ", empty = " ", empty_open = " ", symlink = " ", symlink_open = " ", error = " " }
-
-file_size_units = ["B", "KB", "MB", "GB", "TB", "PB", "EB"]
-
-# Status
 [status]
-# Dynamic status bar
-refresh_rate = 1000
-separator_open = ""
-separator_close = ""
+perm_sep   = { fg = "{{comment}}" }
+perm_type  = { fg = "{{purple}}" }
+perm_read  = { fg = "{{yellow}}" }
+perm_write = { fg = "{{red}}" }
+perm_exec  = { fg = "{{green}}" }
+progress_label  = { fg = "{{fg}}", bold = true }
+progress_normal = { fg = "{{mix(bg, purple, 0.4)}}", bg = "{{selection}}" }
+progress_error  = { fg = "{{mix(bg, red, 0.4)}}", bg = "{{selection}}" }
 
-# Progress bar styling
-progress_bar_style = { fg = "{{purple}}", bg = "{{selection}}" }
+[which]
+border = { fg = "{{purple}}" }
+cand   = { fg = "{{cyan}}" }
+rest   = { fg = "{{comment}}" }
+desc   = { fg = "{{pink}}" }
+separator_style = { fg = "{{comment}}" }
 
-# Enhanced modes
-mode_normal = { fg = "{{bg}}", bg = "{{purple}}", bold = true }
+[confirm]
+border  = { fg = "{{purple}}" }
+title   = { fg = "{{purple}}" }
+btn_yes = { fg = "{{bg}}", bg = "{{purple}}" }
 
-# Input
-[input]
-# Advanced input styling
-cursor_style = { fg = "{{fg|lower}}", bg = "{{comment}}", blink = true, blink_interval = 500 }
+[spot]
+border   = { fg = "{{purple}}" }
+title    = { fg = "{{purple}}" }
+tbl_col  = { fg = "{{cyan}}" }
+tbl_cell = { fg = "{{bg}}", bg = "{{yellow}}" }
 
-# History features
-history_size = 100
-history_unique = true
-
-# Completion styling
-completion_style = { selected_bg = "{{selection}}", selected_fg = "{{fg|lower}}", selected_bold = true, selected_italic = true }
-
-# Notify
 [notify]
-# Enhanced notification system
-position = "top-right"
-timeout = 5000
-max_width = 400
-max_height = 200
-margin = 10
-padding = 8
+title_info  = { fg = "{{green}}" }
+title_warn  = { fg = "{{yellow}}" }
+title_error = { fg = "{{red}}" }
 
-[notify.levels]
-info = { fg = "{{green}}", bg = "{{bg}}", icon = " ", timeout = 3000 }
-warn = { fg = "{{yellow}}", bg = "{{bg}}", icon = " ", timeout = 5000 }
-error = { fg = "{{red}}", bg = "{{bg}}", icon = " ", timeout = 7000 }
-debug = { fg = "{{comment}}", bg = "{{bg}}", icon = "󰃤 ", timeout = 2000 }
+[pick]
+border = { fg = "{{purple}}" }
+active = { fg = "{{pink}}", bold = true }
 
-[notify.animation]
-enabled = true
-duration = 200
-slide_in = "right"
-fade_out = true
+[input]
+border   = { fg = "{{purple}}" }
+selected = { bg = "{{selection}}" }
 
-[notify.border]
-fg = "{{purple}}"
-bg = "{{bg}}"
-style = "rounded"
+[cmp]
+border = { fg = "{{purple}}" }
+active = { bg = "{{selection}}", bold = true }
 
-[notify.overlay]
-bg = "{{bg}}"
-blend = 0.8
+[tasks]
+border  = { fg = "{{purple}}" }
+hovered = { fg = "{{pink}}", bold = true }
 
-# File-specific styles
+[help]
+border  = { fg = "{{purple}}" }
+chord   = { fg = "{{cyan}}" }
+hovered = { bg = "{{selection}}", bold = true }
+
 [filetype]
 rules = [
-    # Development Environment
-    { name = ".env*", fg = "{{green}}", bold = true, prefix = "󰙪 " },
-    { name = ".git*", fg = "{{red}}", italic = true, prefix = " " },
-    { name = ".docker*", fg = "{{cyan}}", bold = true, prefix = "󰡨 " },
-
-    # Configuration Files
-    { name = "*.{json,yaml,yml,toml,xml}", fg = "{{cyan}}", italic = true, prefix = "󰘦 " },
-    { name = "*.{ini,conf,cfg}", fg = "{{comment}}", italic = true, prefix = " " },
-
-    # Web Development
-    { name = "*.{html,htm}", fg = "{{pink}}", italic = true, prefix = "󰌝 " },
-    { name = "*.{css,scss,sass,less}", fg = "{{purple}}", italic = true, prefix = "󰌜 " },
-    { name = "*.{jsx,tsx}", fg = "{{cyan}}", italic = true, prefix = "󰜈 " },
-    { name = "*.{js,ts}", fg = "{{yellow}}", italic = true, prefix = "󰌞 " },
-    { name = "*.vue", fg = "{{green}}", italic = true, prefix = "󰡄 " },
-    { name = "*.svelte", fg = "{{red}}", italic = true, prefix = "󰓓 " },
-
-    # Backend Development
-    { name = "*.{py,pyc}", fg = "{{green}}", italic = true, prefix = "󰌠 " },
-    { name = "*.{rb,erb}", fg = "{{red}}", italic = true, prefix = "󰴭 " },
-    { name = "*.{php,phar}", fg = "{{purple}}", italic = true, prefix = "󰌟 " },
-    { name = "*.{java,jar}", fg = "{{red}}", italic = true, prefix = "󰬷 " },
-    { name = "*.go", fg = "{{cyan}}", italic = true, prefix = "󰟓 " },
-    { name = "*.rs", fg = "{{orange}}", italic = true, prefix = "󱘗 " },
-
-    # System Programming
-    { name = "*.{c,h}", fg = "{{purple}}", italic = true, prefix = "󰙱 " },
-    { name = "*.{cpp,hpp}", fg = "{{pink}}", italic = true, prefix = "󰙲 " },
-    { name = "*.{asm,s}", fg = "{{red}}", italic = true, prefix = "󰋖 " },
-
-    # Build Systems
-    { name = "*Makefile", fg = "{{pink}}", bold = true, prefix = "󰛕 " },
-    { name = "*CMakeLists.txt", fg = "{{pink}}", bold = true, prefix = "󰔷 " },
-    { name = "*.gradle", fg = "{{cyan}}", bold = true, prefix = "󰏗 " },
-
-    # Package Managers
-    { name = "package.json", fg = "{{red}}", bold = true, prefix = "󰎙 " },
-    { name = "package-lock.json", fg = "{{red}}", italic = true, prefix = "󰎙 " },
-    { name = "composer.json", fg = "{{pink}}", bold = true, prefix = "󰎙 " },
-    { name = "Cargo.toml", fg = "{{orange}}", bold = true, prefix = "󱘗 " },
-
-    # Documentation
-    { name = "*.{md,mdx}", fg = "{{yellow}}", italic = true, prefix = "󰍔 " },
-    { name = "*.rst", fg = "{{yellow}}", italic = true, prefix = "󰈙 " },
-    { name = "*.pdf", fg = "{{red}}", bold = true, prefix = "󰈙 " },
-    { name = "LICENSE*", fg = "{{green}}", bold = true, prefix = "󰿃 " },
-    { name = "README*", fg = "{{green}}", bold = true, prefix = " " },
-
-    # Media with size categories
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 1MB", fg = "{{cyan}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 10MB", fg = "{{orange}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "> 10MB", fg = "{{red}}", prefix = "󰋯 " },
-
-    # Video files with duration indicator
-    { name = "*.{mp4,mkv}", duration = "< 10:00", fg = "{{purple}}", prefix = "󰕧 " },
-    { name = "*.{mp4,mkv}", duration = "< 1:00:00", fg = "{{orange}}", prefix = "󰕧 " },
-    { name = "*.{mp4,mkv}", duration = "> 1:00:00", fg = "{{red}}", prefix = "󰕧 " },
-
-    # Archives with compression ratio
-    { name = "*.{zip,gz,tar}", ratio = "< 0.5", fg = "{{green}}", prefix = "󰀼 " },
-    { name = "*.{zip,gz,tar}", ratio = "< 0.7", fg = "{{yellow}}", prefix = "󰀼 " },
-    { name = "*.{zip,gz,tar}", ratio = "> 0.7", fg = "{{red}}", prefix = "󰀼 " },
-
-    # Special Directories
-    { name = "node_modules", fg = "{{comment}}", prefix = "󰎙 " },
-    { name = ".git", fg = "{{red}}", prefix = " " },
-    { name = ".github", fg = "{{purple}}", prefix = " " },
-    { name = "dist", fg = "{{comment}}", prefix = "󰏗 " },
-    { name = "build", fg = "{{comment}}", prefix = "󱁤 " },
-
-    # Additional file types
-    # Audio files
-    { name = "*.{mp3,flac,m4a,wav,ogg}", fg = "{{purple}}", italic = true, prefix = "󰎈 " },
-
-    # Font files
-    { name = "*.{ttf,otf,woff,woff2}", fg = "{{pink}}", italic = true, prefix = "󰛖 " },
-
-    # Database files
-    { name = "*.{sql,sqlite,db}", fg = "{{cyan}}", italic = true, prefix = "󰆼 " },
-
-    # Shell scripts
-    { name = "*.{sh,bash,zsh,fish}", fg = "{{green}}", italic = true, prefix = "󰆍 " },
-
-    # Virtual environments
-    { name = "venv", fg = "{{comment}}", prefix = "󰆧 " },
-    { name = ".env", fg = "{{green}}", prefix = "󰆧 " },
-
-    # Container files
-    { name = "*.dockerfile", fg = "{{cyan}}", bold = true, prefix = "󰡨 " },
-    { name = "docker-compose*.{yml,yaml}", fg = "{{cyan}}", bold = true, prefix = "󰡨 " },
-
-    # Security files
-    { name = "*.{pem,crt,ca,key}", fg = "{{red}}", bold = true, prefix = "󰌋 " },
-
-    # Improved size-based rules for media
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 100KB", fg = "{{cyan}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 1MB", fg = "{{purple}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 10MB", fg = "{{orange}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "> 10MB", fg = "{{red}}", prefix = "󰋯 " },
-
-    # Default Fallbacks
-    { name = "*", fg = "{{fg|lower}}" },
-    { name = "*/", fg = "{{purple}}", bold = true, prefix = " " },
-
-    # Additional Development Files
-    { name = "*.{proto}", fg = "{{purple}}", italic = true, prefix = "󰯍 " },
-    { name = "*.{graphql,gql}", fg = "{{pink}}", italic = true, prefix = "󰡷 " },
-    { name = "*.{tf,tfvars}", fg = "{{cyan}}", italic = true, prefix = "󱁢 " },
-
-    # Container and Cloud
-    { name = "*.{yaml,yml}", pattern = "^k8s|^kubernetes", fg = "{{cyan}}", bold = true, prefix = "󱃾 " },
-    { name = "*.{yaml,yml}", pattern = "^helm", fg = "{{cyan}}", bold = true, prefix = "󰠿 " },
-
-    # Data Files
-    { name = "*.{csv,tsv}", fg = "{{green}}", italic = true, prefix = "󰈛 " },
-    { name = "*.{parquet,avro}", fg = "{{purple}}", italic = true, prefix = "󰋖 " },
-
-    # Size-based rules for documents
-    { name = "*.{pdf,epub,mobi}", size = "< 1MB", fg = "{{cyan}}", prefix = "󰈙 " },
-    { name = "*.{pdf,epub,mobi}", size = "< 10MB", fg = "{{orange}}", prefix = "󰈙 " },
-    { name = "*.{pdf,epub,mobi}", size = "> 10MB", fg = "{{red}}", prefix = "󰈙 " },
-
-    # Additional Development Files
-    { name = "*.{sol}", fg = "{{purple}}", italic = true, prefix = "󰡪 " },  # Solidity files
-    { name = "*.{ex,exs}", fg = "{{purple}}", italic = true, prefix = "󰡁 " },  # Elixir files
-    { name = "*.{kt,kts}", fg = "{{pink}}", italic = true, prefix = "󱈙 " },  # Kotlin files
-    { name = "*.{swift}", fg = "{{red}}", italic = true, prefix = "󰛥 " },  # Swift files
-
-    # Config Files
-    { name = "*.{nginx,nginx.conf}", fg = "{{green}}", italic = true, prefix = "󰻭 " },
-    { name = "*{webpack}*", fg = "{{cyan}}", bold = true, prefix = "󰜫 " },
-
-    # ML/Data Science
-    { name = "*.{ipynb}", fg = "{{pink}}", italic = true, prefix = "󰠏 " },
-    { name = "*.{pkl,pickle}", fg = "{{green}}", italic = true, prefix = "󰜎 " },
-
-    # 3D/Graphics
-    { name = "*.{blend}", fg = "{{pink}}", italic = true, prefix = "󰂫 " },
-    { name = "*.{fbx,obj,stl}", fg = "{{cyan}}", italic = true, prefix = "󰆧 " },
-
-    # More granular size-based rules for media files
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 50KB", fg = "{{cyan}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 500KB", fg = "{{purple}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 2MB", fg = "{{orange}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "< 20MB", fg = "{{orange}}", prefix = "󰋯 " },
-    { name = "*.{jpg,jpeg,png,gif}", size = "> 20MB", fg = "{{red}}", prefix = "󰋯 " },
-
-    # Size categories for video files
-    { name = "*.{mp4,mkv,avi,mov}", size = "< 100MB", fg = "{{cyan}}", prefix = "󰕧 " },
-    { name = "*.{mp4,mkv,avi,mov}", size = "< 1GB", fg = "{{orange}}", prefix = "󰕧 " },
-    { name = "*.{mp4,mkv,avi,mov}", size = "> 1GB", fg = "{{red}}", prefix = "󰕧 " },
+	{ mime = "**/image/*", fg = "{{yellow}}" },
+	{ mime = "**/{audio,video}/*", fg = "{{pink}}" },
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "{{red}}" },
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "{{cyan}}" },
+	{ mime = "vfs/{absent,stale}", fg = "{{comment}}" },
+	{ url = "*", is = "orphan", fg = "{{bg}}", bg = "{{red}}" },
+	{ url = "*", is = "exec", fg = "{{green}}" },
+	{ url = "*", is = "dummy", fg = "{{bg}}", bg = "{{red}}" },
+	{ url = "*/", is = "dummy", fg = "{{bg}}", bg = "{{red}}" },
+	{ url = "*/", fg = "{{purple}}" },
 ]
 
-# Keybindings
-[keys]
-# Visual key hints
-show_hints = true
-hint_style = { fg = "{{comment}}", bg = "{{selection}}", italic = true }
-
-# Command palette
-command_palette = { bg = "{{bg}}", fg = "{{fg|lower}}", selected_bg = "{{selection}}", selected_fg = "{{fg|lower}}", border = "{{purple}}" }
-
-# Preview
-[preview]
-tab_size = 2
-max_width = 120
-max_height = 60
-cache_dir = "/tmp/yazi"
-
-[preview.image]
-enabled = true
-format = "rgb"
-max_width = 1920
-max_height = 1080
-quality = 90
-animate = true
-cache = true
-
-[preview.preview_service]
-image = "ueberzug"
-video = "ffmpegthumbnailer"
-pdf = "pdftoppm"
-epub = "epub-thumbnailer"
-office = "libreoffice --headless --convert-to pdf"
-markdown = "glow"
-
-[preview.syntax]
-theme = "{{slug}}"
-background = "{{bg}}"
-
-# Opener
-[opener]
-edit = [
-    { exec = 'nvim "$@"', desc = "Edit with Neovim" },
-    { exec = 'code "$@"', desc = "Edit with VS Code" }
+# Folders and the fallbacks; icons of known file types keep yazi's own colors
+[icon]
+dirs = [
+	{ name = ".config", text = "", fg = "{{purple}}" },
+	{ name = ".git", text = "", fg = "{{purple}}" },
+	{ name = ".github", text = "", fg = "{{purple}}" },
+	{ name = ".npm", text = "", fg = "{{purple}}" },
+	{ name = "Desktop", text = "", fg = "{{purple}}" },
+	{ name = "Development", text = "", fg = "{{purple}}" },
+	{ name = "Documents", text = "", fg = "{{purple}}" },
+	{ name = "Downloads", text = "", fg = "{{purple}}" },
+	{ name = "Library", text = "", fg = "{{purple}}" },
+	{ name = "Movies", text = "", fg = "{{purple}}" },
+	{ name = "Music", text = "", fg = "{{purple}}" },
+	{ name = "Pictures", text = "", fg = "{{purple}}" },
+	{ name = "Public", text = "", fg = "{{purple}}" },
+	{ name = "Videos", text = "", fg = "{{purple}}" },
 ]
-open = [
-    { exec = 'xdg-open "$@"', desc = "Open with system default" },
-    { exec = 'firefox "$@"', desc = "Open in Firefox" }
+conds = [
+	{ if = "orphan", text = "", fg = "{{red}}" },
+	{ if = "link", text = "", fg = "{{cyan}}" },
+	{ if = "block", text = "", fg = "{{yellow}}" },
+	{ if = "char", text = "", fg = "{{yellow}}" },
+	{ if = "fifo", text = "", fg = "{{yellow}}" },
+	{ if = "sock", text = "", fg = "{{yellow}}" },
+	{ if = "sticky", text = "", fg = "{{yellow}}" },
+	{ if = "dummy", text = "", fg = "{{red}}" },
+	{ if = "dir & hovered", text = "", fg = "{{purple}}" },
+	{ if = "dir", text = "", fg = "{{purple}}" },
+	{ if = "exec", text = "", fg = "{{green}}" },
+	{ if = "!dir", text = "", fg = "{{fg}}" },
 ]
-reveal = [
-    { exec = 'nautilus "$@"', desc = "Reveal in file manager" }
-]
-
-# Enhanced preview features
-max_preview_size = 10485760  # 10MB limit for preview
-scroll_offset = 5
-scroll_smooth = true

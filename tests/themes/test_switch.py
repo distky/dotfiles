@@ -141,6 +141,15 @@ class Switch(unittest.TestCase):
         subprocess.run([sys.executable, "themes/render.py"], cwd=self.repo, check=True, stdout=subprocess.DEVNULL)
         self.assertEqual(self.git("diff-files", "--name-only"), "")
 
+    def test_a_render_starts_one_filter_for_all_files(self):
+        self.commit_all()
+        trace = self.repo.parent / "trace"
+        env = {**os.environ, "GIT_TRACE": str(trace)}
+        subprocess.run([sys.executable, "themes/render.py"], cwd=self.repo, env=env, check=True, stdout=subprocess.DEVNULL)
+        started = [l for l in trace.read_text().splitlines() if "run_command:" in l and "render.py" in l]
+        self.assertEqual(len(started), 1, started)
+        self.assertIn("--clean-all", started[0])
+
     def test_a_render_stages_no_edits(self):
         self.commit_all()
         config = self.repo / "dot_config/herdr/config.toml"

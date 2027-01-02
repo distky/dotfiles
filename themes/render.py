@@ -6,6 +6,7 @@
                                        hard-codes a color
     python3 themes/render.py --list    name every rendered file
     python3 themes/render.py --clean PATH   git's filter; see "git" below
+    python3 themes/render.py --clean-all    the same for many files, as git asks
 
 Templates live in themes/templates/. A template is the tool's own config file
 with each color replaced by an expression in double braces:
@@ -35,6 +36,7 @@ from __future__ import annotations
 
 import ast
 import colorsys
+import functools
 import hashlib
 import json
 import os
@@ -526,16 +528,60 @@ def install_filter() -> None:
         subprocess.run(["git", "config", f"filter.palette.{key}", value], cwd=REPO, check=True)
 
 
+@functools.lru_cache(maxsize=None)
+def committed_palette() -> dict[str, dict[str, object]]:
+    return load_palette(COMMITTED)
+
+
+@functools.lru_cache(maxsize=None)
+def committed_render(index: int) -> dict[str, str]:
+    return TARGETS[index].render(committed_palette())
+
+
 def clean(rel: str, text: str) -> str:
     """What git stores for a rendered file: `text` with the committed palette."""
-    palette = load_palette(COMMITTED)
-    for target in TARGETS:
+    for index, target in enumerate(TARGETS):
         if isinstance(target, Block):
             if target.output == rel:
-                return target.fill(text, palette)
-        elif rel in (files := target.render(palette)):
+                return target.fill(text, committed_palette())
+        elif rel in (files := committed_render(index)):
             return files[rel]
     raise TemplateError(f"{rel} is filtered in .gitattributes, but nothing renders it")
+
+
+def clean_all() -> None:
+    """Clean each file git sends, until it stops (gitattributes, "Long Running
+    Filter Process"). Packets are a length in hex and data; length 0 ends a list."""
+    source, sink = sys.stdin.buffer, sys.stdout.buffer
+
+    def read() -> list[bytes]:
+        packets = []
+        while size := int(source.read(4) or b"0", 16):
+            packets.append(source.read(size - 4))
+        return packets
+
+    def write(*packets: bytes) -> None:
+        for packet in packets:
+            sink.write(b"%04x" % (len(packet) + 4) + packet)
+        sink.write(b"0000")
+        sink.flush()
+
+    read()
+    write(b"git-filter-server\n", b"version=2\n")
+    read()
+    write(b"capability=clean\n")
+    while request := read():
+        rel = next(line[9:] for line in request if line.startswith(b"pathname=")).decode().rstrip("\n")
+        text = b"".join(read()).decode()
+        try:
+            data = clean(rel, text).encode()
+        except TemplateError as e:
+            print(f"error: {e}", file=sys.stderr)
+            write(b"status=error\n")
+            continue
+        write(b"status=success\n")
+        write(*(data[i : i + 65516] for i in range(0, len(data), 65516)))
+        write()  # the status stays as it was
 
 
 def attribute_problems(files) -> list[str]:
@@ -568,7 +614,10 @@ def refresh_index(files) -> None:
                 same.append(rel)
         if same:
             # The filter is named here because this clone may not have it installed.
-            config = [arg for key, value in FILTER.items() for arg in ("-c", f"filter.palette.{key}={value}")]
+            # One process for all files, because starting Python for each took most of a
+            # switch. Not in FILTER: it would fail on commits from before --clean-all.
+            one = {"process": "python3 themes/render.py --clean-all", "required": "true"}
+            config = [arg for key, value in one.items() for arg in ("-c", f"filter.palette.{key}={value}")]
             # Fails when another git holds the index; the next render tries again.
             subprocess.run(["git", *config, "add", "--", *same], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except FileNotFoundError:  # no git
@@ -606,6 +655,9 @@ def main(argv: list[str]) -> int:
             # Python flushes again on exit, so give it somewhere to write.
             os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
             return 1
+        return 0
+    if argv == ["--clean-all"]:
+        clean_all()
         return 0
     check = "--check" in argv
     try:
