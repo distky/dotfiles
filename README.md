@@ -16,6 +16,25 @@ On an existing machine, pull and apply the latest changes:
 chezmoi update
 ```
 
+## Try it in a container
+
+This needs [Podman](https://podman.io) or Docker (replace `podman` with `docker`), and leaves your own `$HOME` alone:
+
+```sh
+podman run -it --rm -w /root -e TERM=xterm-256color -e COLORTERM=truecolor -e LANG=C.UTF-8 \
+  registry.fedoraproject.org/fedora:latest sh -uec '
+  dnf -y install chezmoi git zsh neovim tmux atuin zoxide direnv fzf eza ugrep bat btop lazygit \
+    ripgrep fd-find tree-sitter-cli gcc nodejs npm procps-ng which unzip dnf5-plugins
+  dnf -y copr enable atim/starship
+  dnf -y install starship
+  chezmoi init --apply https://github.com/distky/dotfiles.git
+  bat cache --build
+  exec zsh -l
+'
+```
+
+Run `nvim` there to try Neovim; it downloads its plugins the first time. Leaving the shell deletes the container. Java in Neovim doesn't work inside it, because that needs Podman.
+
 ## Day-to-day
 
 ```sh
